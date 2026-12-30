@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طراحی مسکونی (مساحت زمین 120 متر)</title>
+<style>
+*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;background:#f3f5f7;color:#20242a;margin:0;padding:18px;line-height:1.75}
+.wrap{max-width:1050px;margin:auto;background:#fff;border:1px solid #cbd3da;border-radius:10px;padding:22px}
+h1{text-align:center;font-size:22px;margin:0 0 18px}h2{font-size:16px;background:#edf1f4;border:1px solid #c5cdd5;border-radius:5px;padding:8px 11px;margin:24px 0 8px}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:1px solid #aeb8c2;padding:12px;border-radius:5px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}th,td{border:1px solid #aeb8c2;padding:8px 7px;vertical-align:middle}th{background:#f1f3f5}
+th:first-child{width:58%}th:nth-child(2),th:nth-child(3){width:14%}th:last-child{width:14%}
+.center{text-align:center}input[type=checkbox]{width:18px;height:18px;accent-color:#263b50;cursor:pointer;vertical-align:middle}
+.total{margin-top:20px;padding:16px;border:2px solid #263b50;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f8fafb}
+.total strong{font-size:22px;color:#173d5c}.muted{font-size:12px;color:#59636e}.notice{color:#c62828;font-weight:bold;background:#fff5f5;border:1px solid #efb4b4;padding:10px 12px;border-radius:5px;margin:18px 0 8px}.subspace-table th:first-child{width:70%}.subspace-table th:nth-child(2),.subspace-table th:nth-child(3){width:15%}
+textarea,.field{width:100%;border:1px solid #aeb8c2;border-radius:5px;padding:9px;font:inherit}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+button{font:inherit;background:#263b50;color:white;border:0;border-radius:5px;padding:10px 20px;cursor:pointer}button.alt{background:#e9edf1;color:#20242a;border:1px solid #c5cdd5}
+@media(max-width:650px){body{padding:5px}.wrap{padding:9px}table{font-size:11px}th,td{padding:6px 3px}.meta{grid-template-columns:1fr 1fr}.total{align-items:flex-start;flex-direction:column}}
+@media print{body{background:white;padding:0}.wrap{border:0;padding:4mm}.actions,.screen-only{display:none!important}@page{size:A4;margin:9mm}tr{break-inside:avoid}h2{break-after:avoid}}
+
+/* Responsive layout for iPad and mobile browsers */
+html { -webkit-text-size-adjust: 100%; }
+body { min-width: 320px; }
+.wrap { width: 100%; }
+.designer-table { table-layout: auto !important; font-size: 14px !important; }
+.designer-table td { padding: 12px 14px !important; }
+@media (min-width: 651px) and (max-width: 1100px) {
+  body { padding: 12px; }
+  .wrap { max-width: 100%; padding: 16px; }
+  h1 { font-size: 21px; }
+  table:not(.designer-table) { font-size: 13px; }
+  th, td { padding: 8px 6px; }
+  .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  body { padding: 6px; }
+  .wrap { padding: 10px; border-radius: 7px; }
+  h1 { font-size: 18px; line-height: 1.6; }
+  h2 { font-size: 14px; }
+  .meta { grid-template-columns: 1fr; }
+  table:not(.designer-table) { font-size: 11px; }
+  table:not(.designer-table) th:first-child { width: 52%; }
+  table:not(.designer-table) th:nth-child(2),
+  table:not(.designer-table) th:nth-child(3) { width: 12%; }
+  table:not(.designer-table) th:last-child { width: 24%; }
+  .total { padding: 12px; }
+  .total strong { font-size: 20px; }
+  textarea, .field { font-size: 16px; }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<table class="designer-table" style="width:100%; border-collapse:collapse; margin: 0 0 18px; border:1px solid #d7dce3; border-radius:12px; overflow:hidden; background:#f7f9fc;">
+  <tr>
+    <td style="padding:14px 16px; text-align:right; color:#64748b; font-weight:600; width:34%; border-left:1px solid #d7dce3;">مشخصات طراح</td>
+    <td style="padding:14px 16px; text-align:right; color:#172033; font-weight:700;">مهندس طراح : مسعود زلقی</td>
+  </tr>
+</table>
+
+<h1>فرم انتخاب خدمات طراحی معماری و داخلی</h1>
+<div class="meta">
+<div><b>محل پروژه:</b> الیگودرز</div><div><b>مساحت زمین:</b> ۱۲۰ مترمربع</div><div><b>زیربنای مسکونی:</b> ۲۴۰ مترمربع</div>
+<div><b>زیربنای پارکینگ:</b> ۱۲۰ مترمربع</div><div><b>مساحت روف‌گاردن:</b> ۱۲۰ مترمربع</div><div><b>نام کارفرما:</b> ........................</div>
+</div>
+<p class="muted">برای هر خدمت یکی از گزینه‌های «بله» یا «خیر» را انتخاب کنید. قیمت خدمات به‌صورت نرخ هر مترمربع درج شده است؛ به‌جز طراحی نما و مدل‌سازی که مبلغ آن ثابت است. جمع کل خدمات انتخاب‌شده به‌صورت خودکار محاسبه می‌شود.</p>
+<div id="sections"></div>
+<div id="subspaces"></div>
+<div class="total"><div><b>مجموع خدمات انتخاب‌شده</b><div class="muted">محاسبه خودکار بر اساس قیمت خدمات انتخاب‌شده</div></div><strong id="total">۰ تومان</strong></div>
+<h2>توضیحات و توافقات تکمیلی</h2><textarea rows="3" placeholder="توضیحات یا درخواست‌های خاص کارفرما..."></textarea>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px"><label><b>نام کارفرما</b><input class="field" placeholder="نام و نام خانوادگی"></label><label><b>تاریخ</b><input class="field" placeholder="روز / ماه / سال"></label></div>
+<p class="muted">تمام نرخ‌های واحد به نزدیک‌ترین ۱۰ هزار تومان و همواره رو به بالا گرد شده و به‌صورت پیشنهادی درج شده‌اند. متراژ مبنای محاسبه خدمات قیمت‌دار: فضای مسکونی ۲۴۰ مترمربع، پارکینگ ۱۲۰ مترمربع و روف‌گاردن ۱۲۰ مترمربع. ریزفضاهای جدول مستقل، صرفاً برای ثبت درخواست طراحی هستند و در جمع قیمت لحاظ نمی‌شوند؛ هزینه آن‌ها پس از تعیین متراژ در فاز محاسبه مشخص خواهد شد. مبلغ طراحی نما و مدل‌سازی به‌صورت مقطوع محاسبه شده است. خروجی‌های بخش هفتم در قیمت خدمات مربوط لحاظ شده‌اند و نرخ مستقل ندارند.</p>
+<p class="muted screen-only" style="border-top:1px solid #e1e5e9;padding-top:8px;margin-top:14px">برای عملکرد انتخاب‌ها و محاسبه خودکار، فایل را در مرورگر Safari باز کنید؛ پیش‌نمایش فایل در برنامه Files ممکن است تعاملی نباشد.</p>
+<div class="actions"><button onclick="window.print()">چاپ فرم / ذخیره PDF</button><button class="alt" onclick="resetForm()">پاک‌کردن انتخاب‌ها</button></div>
+<p class="muted screen-only">پس از تکمیل، روی چاپ بزنید و فایل را به‌صورت PDF ذخیره کرده و برای طراح ارسال کنید.</p>
+</div>
+<script>
+const groups=[
+["۱. طراحی معماری و اصلاح پلان",240,[
+["بررسی و اصلاح پلان معماری اولیه",30000],["طراحی و تکمیل پلان طبقات مسکونی",20000],["طراحی پلان مبلمان و جانمایی تجهیزات",10000],["طراحی و بررسی راه‌پله دوبلکس",10000],["طراحی پلان اندازه‌گذاری و ابعاد اجرایی",20000],["مدل‌سازی سه‌بعدی حجم ساختمان",20000]]],
+["۲. طراحی نمای ساختمان",1,[["طراحی نما و مدلسازی",35000000]],"fixed"],
+["۳. طراحی سقف کاذب",240,[
+["طراحی سقف کاذب و عناصر دکوراتیو",110000]]],
+["۴. نقشه‌های اجرایی داخلی",240,[
+["پلان اجرایی مبلمان و اندازه‌گذاری",50000],["پلان اجرایی کف‌سازی",40000],["پلان سقف کاذب",50000],["پلان اجرایی نورپردازی و جانمایی چراغ‌ها",50000],["نقشه اجرایی کابینت و جزئیات آن",60000],["نقشه اجرایی کمدها و فضاهای ذخیره‌سازی",40000],["دیتیل دیوارهای دکوراتیو و TV Wall",40000],["نقشه متریال و رنگ‌بندی فضاها",40000],["نماهای داخلی و جزئیات اجرایی",40000],["سایر دیتیل‌های اجرایی دکوراسیون",50000]]],
+["۵. طراحی پارکینگ",120,[
+["طراحی جانمایی و چیدمان پارکینگ",20000],["طراحی کف‌سازی و دیوارها",20000],["طراحی سقف و نورپردازی",20000],["طراحی جزئیات و عناصر دکوراتیو",20000],["مدل‌سازی سه‌بعدی و رندر پارکینگ",30000]]],
+["۶. طراحی روف‌گاردن",120,[
+["طراحی جانمایی فضای سبز و گیاهان",60000],["طراحی فضای نشیمن و استراحت",60000],["طراحی کف‌سازی و مسیرهای حرکتی",50000],["طراحی پرگولا و سایه‌بان",50000],["طراحی فلاورباکس و عناصر سبز",50000],["طراحی نورپردازی روف‌گاردن",50000],["انتخاب متریال و مبلمان فضای باز",50000],["مدل‌سازی سه‌بعدی و رندر روف‌گاردن",60000]]],
+["۷. خروجی‌ها و خدمات تکمیلی (در قیمت بخش‌های مربوط لحاظ شده)",0,[
+["تهیه رندرهای نهایی با کیفیت بالا",0],["تهیه تصاویر پرزانته و ارائه طرح",0],["تحویل فایل PDF نقشه‌ها",0],["تحویل فایل‌های قابل ویرایش نقشه‌ها",0],["تحویل فایل مدل سه‌بعدی",0],["اصلاحات پس از ارائه طرح (طبق قرارداد)",0],["بازدید حضوری از محل پروژه",0],["نظارت بر اجرای طرح",0]]]
+];
+// ریزفضاهای طراحی داخلی: انتخاب آن‌ها فقط ثبت درخواست است و در جمع قیمت نقشی ندارد.
+const subspaceItems=[
+"طراحی فضای پذیرایی و نشیمن",
+"طراحی آشپزخانه و کابینت‌ها",
+"طراحی اتاق خواب‌ها و کمدها",
+"طراحی حمام و سرویس‌های بهداشتی",
+"طراحی راه‌پله و فضای ارتباطی دوبلکس",
+"طراحی دیوارهای دکوراتیو و TV Wall",
+"طراحی کف‌سازی و انتخاب متریال",
+"طراحی مبلمان و چیدمان داخلی",
+"طراحی نورپردازی تمام فضاها",
+"انتخاب رنگ، بافت و متریال داخلی",
+"مدل‌سازی سه‌بعدی تمام فضاهای داخلی",
+"تهیه رندرهای واقع‌گرایانه داخلی"
+];
+const subRoot=document.getElementById('subspaces');
+const notice=document.createElement('p');notice.className='notice';notice.textContent='هزینه خدمات طراحی این ریزفضاها بعد از مشخص شدن متراژ آنها در فاز محاسبه میشود و انتخاب شما صرفا به منزله درخواست خدمات طراحیست و در محاسبه قیمت نهایی تأثیری ندارد';subRoot.appendChild(notice);
+const subTitle=document.createElement('h2');subTitle.textContent='ریزفضاهای طراحی داخلی – ثبت درخواست خدمات';subRoot.appendChild(subTitle);
+const subTable=document.createElement('table');subTable.className='subspace-table';subTable.innerHTML='<thead><tr><th>شرح ریزفضا / خدمت</th><th>بله</th><th>خیر</th></tr></thead>';
+const subBody=document.createElement('tbody');
+subspaceItems.forEach((name,i)=>{const id=`sub${i}`;const tr=document.createElement('tr');tr.innerHTML=`<td>${name}</td><td class="center"><input type="checkbox" data-sub-yes="${id}"></td><td class="center"><input type="checkbox" data-sub-no="${id}"></td>`;const yes=tr.querySelector('[data-sub-yes]'),no=tr.querySelector('[data-sub-no]');yes.addEventListener('change',()=>{if(yes.checked)no.checked=false});no.addEventListener('change',()=>{if(no.checked)yes.checked=false});subBody.appendChild(tr)});
+subTable.appendChild(subBody);subRoot.appendChild(subTable);
+
+const fmt=n=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(Math.round(n))+' تومان';
+const root=document.getElementById('sections');
+groups.forEach((g,gi)=>{
+ const h=document.createElement('h2');h.textContent=g[0];root.appendChild(h);
+ const t=document.createElement('table');const fixed=g[3]==='fixed';t.innerHTML=`<thead><tr><th>شرح خدمات</th><th>بله</th><th>خیر</th><th>${fixed?'قیمت کل (تومان)':'قیمت واحد (تومان/مترمربع)'}</th></tr></thead>`;
+ const tb=document.createElement('tbody');
+ g[2].forEach((it,ri)=>{
+  const rate=it[1],id=`g${gi}r${ri}`,area=g[1];
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${it[0]}</td><td class="center"><input type="checkbox" data-yes="${id}"></td><td class="center"><input type="checkbox" data-no="${id}"></td><td class="center">${rate?new Intl.NumberFormat('fa-IR',{maximumFractionDigits:3}).format(rate):'—'}</td>`;
+  const yes=tr.querySelector('[data-yes]'),no=tr.querySelector('[data-no]');
+  yes.addEventListener('change',()=>{if(yes.checked)no.checked=false;updateTotal()});
+  no.addEventListener('change',()=>{if(no.checked)yes.checked=false;updateTotal()});
+  tr.dataset.rate=rate;tr.dataset.area=area;tr.dataset.priceable=rate?1:0;tr._yes=yes;
+  tb.appendChild(tr);
+ });
+ t.appendChild(tb);root.appendChild(t);
+});
+function updateTotal(){let sum=0;document.querySelectorAll('tr[data-priceable="1"]').forEach(tr=>{if(tr._yes.checked)sum+=Number(tr.dataset.rate)*Number(tr.dataset.area)});document.getElementById('total').textContent=fmt(sum)}
+function resetForm(){document.querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=false);updateTotal()}
+updateTotal();
+</script>
+</body></html>
