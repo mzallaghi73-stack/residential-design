@@ -1,8 +1,8 @@
-name: Deploy static site to GitHub Pages
+name: Deploy production and test site to GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "rey-expenses-test"]
   workflow_dispatch:
 
 permissions:
@@ -21,14 +21,36 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout production
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: production
+
+      - name: Checkout test branch
+        if: github.ref_name == 'rey-expenses-test'
+        uses: actions/checkout@v4
+        with:
+          ref: rey-expenses-test
+          path: preview-src
+
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          cp -a production/. site/
+          if [ "${GITHUB_REF_NAME}" = "rey-expenses-test" ]; then
+            mkdir -p site/preview/rey-expenses
+            cp -a preview-src/rey-expenses/. site/preview/rey-expenses/
+          fi
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
