@@ -1,0 +1,64 @@
+name: Build Rey Expenses Android APK
+
+on:
+  push:
+    branches:
+      - android-capacitor-test
+    paths:
+      - "rey-expenses/index.html"
+      - "rey-expenses/android-wrapper/**"
+      - ".github/workflows/build-rey-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Prepare bundled web app and install Capacitor
+        working-directory: rey-expenses/android-wrapper
+        run: |
+          mkdir -p www
+          cp ../index.html www/index.html
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: rey-expenses/android-wrapper
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rey-expenses-debug-apk
+          path: rey-expenses/android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
