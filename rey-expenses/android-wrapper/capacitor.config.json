@@ -1,0 +1,6 @@
+{
+  "appId": "com.mzallaghi.reyexpenses",
+  "appName": "مدیریت هزینه شهرری",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
