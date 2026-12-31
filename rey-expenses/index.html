@@ -73,7 +73,7 @@ function shiftCalendar(delta){let monthIndex=calYear*12+(calMonth-1)+delta;calYe
 function drawCalendar(){let pop=$('calendar'),names=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],week=['ش','ی','د','س','چ','پ','ج'];let todayParts=jparts(new Date()),selected=digits($(calTarget).value).split('/').map(Number);let firstDow=(calStart.getDay()+1)%7;let next=new Date(calStart);next.setDate(next.getDate()+1);while(true){let np=jparts(next);if(np.day===1&&(np.month!==calMonth||np.year!==calYear))break;next.setDate(next.getDate()+1)}let length=Math.round((next-calStart)/86400000);let html='<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="ماه قبل">‹</button><strong>'+names[calMonth-1]+' '+new Intl.NumberFormat('fa-IR',{useGrouping:false}).format(calYear)+'</strong><button class="cal-nav" id="calNext" aria-label="ماه بعد" type="button">›</button></div><div class="cal-week">'+week.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="cal-days">';for(let i=0;i<firstDow;i++)html+='<span class="cal-day empty"></span>';for(let day=1;day<=length;day++){let cls='cal-day';if(todayParts.year===calYear&&todayParts.month===calMonth&&todayParts.day===day)cls+=' today';if((pendingDay===day)||(pendingDay===null&&selected[0]===calYear&&selected[1]===calMonth&&selected[2]===day))cls+=' selected';html+='<button type="button" class="'+cls+'" data-day="'+day+'">'+money(day)+'</button>'}html+='</div>';pop.innerHTML=html;$('calPrev').onclick=()=>shiftCalendar(-1);$('calNext').onclick=()=>shiftCalendar(1);pop.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{let day=Number(b.dataset.day);if(pendingDay===day){$(calTarget).value=calYear+'/'+String(calMonth).padStart(2,'0')+'/'+String(day).padStart(2,'0');if(calTarget==='date'){dirty=true;$('e-date').textContent=''}pendingDay=null;pop.hidden=true}else{pendingDay=day;drawCalendar()}})}
 $('calendar').addEventListener('click',e=>e.stopPropagation());document.addEventListener('click',e=>{if(!$('calendar').hidden&&!$('calendar').contains(e.target)&&e.target!==$('date')&&e.target!==$('from')&&e.target!==$('to')){$('calendar').hidden=true;pendingDay=null;if(!$('searchPanel').contains(e.target)&&!$('searchFab').contains(e.target))$('searchPanel').classList.remove('show');e.stopPropagation();e.stopImmediatePropagation()}},true);
 
-function persist(){localStorage.setItem('rey-expenses-v1',JSON.stringify({categories,expenses}));localStorage.setItem(SYNC_KEY,JSON.stringify(syncMeta))}
+function persist(){localStorage.setItem('rey-expenses-v1',JSON.stringify({categories,expenses}));localStorage.setItem(SYNC_KEY,JSON.stringify(syncMeta));saveNotificationSnapshot()}
 function addOperation(type,record){let op={opId:deviceId+':'+makeId(),deviceId,ts:Date.now(),type,record:JSON.parse(JSON.stringify(record))};syncMeta.ops.push(op);syncMeta.seen.push(op.opId);persist();return op}
 function loadSync(){try{let m=JSON.parse(localStorage.getItem(SYNC_KEY)||'{}');if(Array.isArray(m.ops))syncMeta.ops=m.ops;if(Array.isArray(m.seen))syncMeta.seen=m.seen;if(Array.isArray(m.queue))syncMeta.queue=m.queue;if(Array.isArray(m.deferred))syncMeta.deferred=m.deferred}catch(e){syncMeta={ops:[],seen:[],queue:[],deferred:[]}}}
 function seedLegacy(){if(syncMeta.ops.length||syncMeta.seen.length)return;expenses.forEach(e=>{let op={opId:'legacy:'+deviceId+':'+e.id,deviceId,ts:Date.now(),type:'expense.upsert',record:{...e}};syncMeta.ops.push(op);syncMeta.seen.push(op.opId)});categories.filter(c=>!defaults.includes(c)).forEach(c=>{let op={opId:'legacy-category:'+deviceId+':'+c,deviceId,ts:Date.now(),type:'category.upsert',record:{name:c}};syncMeta.ops.push(op);syncMeta.seen.push(op.opId)});persist()}
@@ -122,5 +122,61 @@ $('catClose').onclick=$('catCancel').onclick=() =>hideSheet('catSheet');$('catSa
 function closeResultsPage(){$('resultsPage').hidden=true}function showResultsPage(){ $('pageResultCount').textContent=$('resultCount').textContent;$('pageResultSum').textContent=$('resultSum').textContent;$('pageResultList').innerHTML=$('list').innerHTML;if(!$('pageResultList').querySelector('.item'))$('pageResultList').innerHTML='<div class="not-found">موردی یافت نشد</div>';$('resultsPage').hidden=false}
 $('searchFab').onclick=()=>{$('searchPanel').classList.toggle('show')};$('from').onclick=()=>openCalendarFor('from');$('to').onclick=()=>openCalendarFor('to');$('applyFilters').onclick=()=>{const saved={q:$('search').value,amount:$('filterAmount').value,from:$('from').value,to:$('to').value,filterCat:$('filterCat').value,activeCat};activeCat=saved.filterCat;render();showResultsPage();$('search').value='';$('filterAmount').value='';$('from').value='';$('to').value='';activeCat='';render();$('search').value=saved.q;$('filterAmount').value=saved.amount;$('from').value=saved.from;$('to').value=saved.to;$('filterCat').value=saved.filterCat;activeCat=saved.activeCat;$('searchPanel').classList.remove('show')};$('clearFilters').onclick=()=>{$('search').value='';$('filterAmount').value='';$('filterCat').value='';$('from').value='';$('to').value='';activeCat='';render();$('searchPanel').classList.remove('show')};$('closeResults').onclick=closeResultsPage;$('search').addEventListener('keydown',e=>{if(e.key==='Enter')$('applyFilters').click()});$('filterAmount').addEventListener('input',()=>{const raw=digits($('filterAmount').value).replace(/[^0-9]/g,'');$('filterAmount').value=raw?Number(raw).toLocaleString('en-US'):''});$('filterAmount').addEventListener('keydown',e=>{if(e.key==='Enter')$('applyFilters').click()});document.addEventListener('click',e=>{if(!$('searchPanel').classList.contains('show'))return;if($('searchPanel').contains(e.target)||$('searchFab').contains(e.target)||$('calendar').contains(e.target))return;$('searchPanel').classList.remove('show')});
 $('amount').addEventListener('input',()=>{let raw=digits($('amount').value).replace(/[^0-9]/g,'');$('amount').value=raw?new Intl.NumberFormat('en-US').format(Number(raw)):'';dirty=true});function seedPreviewPendingReviews(){normalizeQueue();let samples=[{id:'preview-pending-001',category:'شهرداری',title:'هزینه آزمایشی جواز',amount:22000000,date:today(),desc:'مورد آزمایشی برای بررسی اعلان'},{id:'preview-pending-002',category:'خرید مصالح',title:'هزینه آزمایشی خرید مصالح',amount:8500000,date:today(),desc:'مورد آزمایشی برای بررسی اعلان'}];for(let item of samples){if(pendingReviewCount()>=2)break;let opId='preview-test:'+item.id,exists=syncMeta.seen.includes(opId)||syncMeta.queue.some(x=>x.op&&x.op.opId===opId)||(syncMeta.deferred||[]).some(x=>x.op&&x.op.opId===opId);if(exists)continue;let op={opId,deviceId:'preview-test-device',ts:Date.now(),type:'expense.upsert',record:item};syncMeta.queue.push({op,status:'pending'})}persist()}
+
+/* Preview-only notification simulation: one-minute interval while this page is open. */
+const PREVIEW_NOTIFY_KEY='rey-preview-notification-snapshot-v1';
+let previewNotifyTimer=null,previewNotifyEnabled=false;
+function saveNotificationSnapshot(){
+ try{localStorage.setItem(PREVIEW_NOTIFY_KEY,JSON.stringify({count:pendingReviewCount(),savedAt:Date.now()}))}catch(e){}
+}
+function readNotificationSnapshot(){
+ try{let x=JSON.parse(localStorage.getItem(PREVIEW_NOTIFY_KEY)||'null');return x&&Number.isFinite(x.count)?Math.max(0,x.count):pendingReviewCount()}catch(e){return pendingReviewCount()}
+}
+function showPreviewNotification(){
+ let n=readNotificationSnapshot();
+ if(!n||!('Notification' in window)||Notification.permission!=='granted')return;
+ let note=new Notification('هزینه‌های در انتظار بررسی',{body:'شما '+money(n)+' مورد هزینه در انتظار بررسی دارید',tag:'rey-preview-pending',renotify:true});
+ note.onclick=()=>{window.focus();note.close();openPendingReviews()};
+}
+function stopPreviewNotificationTimer(){if(previewNotifyTimer){clearInterval(previewNotifyTimer);previewNotifyTimer=null}}
+function startPreviewNotificationTimer(){
+ stopPreviewNotificationTimer();
+ if(!previewNotifyEnabled)return;
+ saveNotificationSnapshot();
+ previewNotifyTimer=setInterval(showPreviewNotification,60000);
+}
+function setupPreviewNotificationTest(){
+ let panel=document.createElement('div');
+ panel.id='previewNotificationTestPanel';
+ panel.style.cssText='position:fixed;z-index:99999;left:12px;right:12px;bottom:12px;max-width:440px;margin:auto;padding:12px 14px;border:1px solid #e4b8b8;border-radius:14px;background:#fff;color:#272727;box-shadow:0 5px 24px #0002;font:13px/1.7 sans-serif;direction:rtl';
+ panel.innerHTML='<div style="font-weight:700;margin-bottom:5px">آزمایش اعلان (فقط نسخه تست)</div><div id="previewNotifyStatus" style="margin-bottom:8px;color:#555">برای آزمایش، اجازه اعلان را فعال کن. اعلان‌ها در این نسخه هر ۱ دقیقه شبیه‌سازی می‌شوند.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="previewNotifyEnable" style="border:0;border-radius:9px;padding:8px 12px;background:#a83b3b;color:#fff">فعال‌سازی آزمایش</button><button id="previewNotifyNow" style="border:1px solid #ccc;border-radius:9px;padding:8px 12px;background:#fff;color:#333">ارسال اعلان آزمایشی</button><button id="previewNotifyHide" style="border:0;background:transparent;color:#666;padding:8px">بستن</button></div>';
+ document.body.appendChild(panel);
+ const status=panel.querySelector('#previewNotifyStatus');
+ panel.querySelector('#previewNotifyEnable').onclick=async()=>{
+  if(!('Notification' in window)){status.textContent='این مرورگر از اعلان وب پشتیبانی نمی‌کند.';return}
+  let permission=Notification.permission;
+  if(permission==='default')permission=await Notification.requestPermission();
+  if(permission!=='granted'){status.textContent='اجازه اعلان داده نشد؛ تنظیمات اعلان مرورگر را بررسی کن.';return}
+  previewNotifyEnabled=true;saveNotificationSnapshot();startPreviewNotificationTimer();
+  status.textContent='آزمایش فعال است؛ هر ۱ دقیقه در صورت وجود مورد در انتظار بررسی اعلان می‌آید. شمار فعلی: '+money(readNotificationSnapshot())+' مورد.';
+ };
+ panel.querySelector('#previewNotifyNow').onclick=async()=>{
+  if(!('Notification' in window)){status.textContent='این مرورگر از اعلان وب پشتیبانی نمی‌کند.';return}
+  let permission=Notification.permission;
+  if(permission==='default')permission=await Notification.requestPermission();
+  if(permission!=='granted'){status.textContent='برای ارسال اعلان، اجازه مرورگر لازم است.';return}
+  saveNotificationSnapshot();
+  if(!pendingReviewCount()){status.textContent='در حال حاضر موردی برای بررسی وجود ندارد.';return}
+  showPreviewNotification();
+ };
+ panel.querySelector('#previewNotifyHide').onclick=()=>panel.remove();
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){saveNotificationSnapshot();stopPreviewNotificationTimer()}
+  else{saveNotificationSnapshot();startPreviewNotificationTimer()}
+ });
+ saveNotificationSnapshot();
+}
+
 load();loadSync();seedLegacy();syncMeta.deferred=Array.isArray(syncMeta.deferred)?syncMeta.deferred:[];seedPreviewPendingReviews();render();normalizeQueue();updateDeferredButton();
+setupPreviewNotificationTest();
 </script></body></html>
