@@ -132,11 +132,14 @@ function saveNotificationSnapshot(){
 function readNotificationSnapshot(){
  try{let x=JSON.parse(localStorage.getItem(PREVIEW_NOTIFY_KEY)||'null');return x&&Number.isFinite(x.count)?Math.max(0,x.count):pendingReviewCount()}catch(e){return pendingReviewCount()}
 }
-function showPreviewNotification(){
- let n=readNotificationSnapshot();
- if(!n||!('Notification' in window)||Notification.permission!=='granted')return;
- let note=new Notification('هزینه‌های در انتظار بررسی',{body:'شما '+money(n)+' مورد هزینه در انتظار بررسی دارید',tag:'rey-preview-pending',renotify:true});
- note.onclick=()=>{window.focus();note.close();openPendingReviews()};
+function showPreviewNotification(count=pendingReviewCount()){
+ let n=Math.max(0,Number(count)||0);
+ if(!n||!('Notification' in window)||Notification.permission!=='granted')return false;
+ try{
+  let note=new Notification('هزینه‌های در انتظار بررسی',{body:'شما '+money(n)+' مورد هزینه در انتظار بررسی دارید',tag:'rey-preview-pending',renotify:true});
+  note.onclick=()=>{window.focus();note.close();openPendingReviews()};
+  return true;
+ }catch(e){return false}
 }
 function stopPreviewNotificationTimer(){if(previewNotifyTimer){clearInterval(previewNotifyTimer);previewNotifyTimer=null}}
 function startPreviewNotificationTimer(){
@@ -165,9 +168,11 @@ function setupPreviewNotificationTest(){
   let permission=Notification.permission;
   if(permission==='default')permission=await Notification.requestPermission();
   if(permission!=='granted'){status.textContent='برای ارسال اعلان، اجازه مرورگر لازم است.';return}
+  const count=pendingReviewCount();
   saveNotificationSnapshot();
-  if(!pendingReviewCount()){status.textContent='در حال حاضر موردی برای بررسی وجود ندارد.';return}
-  showPreviewNotification();
+  if(!count){status.textContent='در حال حاضر موردی برای بررسی وجود ندارد.';return}
+  const sent=showPreviewNotification(count);
+  status.textContent=sent?'اعلان آزمایشی همین الان ارسال شد.':'ارسال اعلان توسط مرورگر انجام نشد؛ مجوز اعلان و باز بودن نسخه در Chrome را بررسی کن.';
  };
  panel.querySelector('#previewNotifyHide').onclick=()=>panel.remove();
  document.addEventListener('visibilitychange',()=>{
