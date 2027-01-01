@@ -101,6 +101,8 @@ body.auth-locked>main,body.auth-locked>.fab,body.auth-locked>.overlay,body.auth-
 #authGate{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .85s ease,visibility .85s ease}
 body.intro-login-ready #authGate{opacity:1;visibility:visible;pointer-events:auto}
 #zaalSplash.watermark .zaal-logo-wipe{animation:zaalFadeToWatermark .8s ease forwards}
+body.auth-locked #zaalSplash.watermark{visibility:hidden}
+body:not(.auth-locked) #zaalSplash.watermark{visibility:visible}
 #zaalSplash.leaving{background:#fff}
 @keyframes zaalFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes zaalFadeToWatermark{from{opacity:1}to{opacity:.5}}
