@@ -1,4 +1,5 @@
 name: Build Rey Expenses Android APK
+# Rebuild the font-independent base widget layout while preserving its geometry.
 
 on:
   push:
