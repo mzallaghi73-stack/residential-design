@@ -285,7 +285,7 @@ jobs:
           if len(main_files) != 1:
               raise SystemExit(f"Expected one MainActivity.java, found {len(main_files)}")
           main = main_files[0]
-          package = re.search(r"^package\\s+([\\w.]+);", main.read_text(encoding="utf-8"), re.M)
+          package = re.search(r"^package\s+([\w.]+);", main.read_text(encoding="utf-8"), re.M)
           if not package:
               raise SystemExit("Could not determine the Android application package")
           pkg = package.group(1)
@@ -420,7 +420,7 @@ jobs:
               }
 
               @Override
-              protected void onNewIntent(Intent intent) {
+              public void onNewIntent(Intent intent) {
                   super.onNewIntent(intent);
                   setIntent(intent);
                   if (ZaalFinanceWidgetProvider.ACTION_ADD_EXPENSE.equals(intent.getAction())) {
