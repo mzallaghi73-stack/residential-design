@@ -8,7 +8,7 @@ window.ZaalStorage = {
     return value;
   },
   set(value) {
-    storageWriteQueue = storageWriteQueue.then(() =>
+    storageWriteQueue = storageWriteQueue.catch(() => {}).then(() =>
       Preferences.set({ key: 'zaal-finance-data-v1', value })
     );
     return storageWriteQueue;
