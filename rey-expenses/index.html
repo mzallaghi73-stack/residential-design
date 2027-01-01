@@ -256,20 +256,21 @@ let currentExportFile=null,currentExportPayload=null,currentExportName='';
 function xlsxEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
 function xlsxCol(n){let s='';while(n){let r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s}
 function xlsxSheet(rows,widths=[]){
+ const unpack=cell=>{let style=0,guard=0;while(cell&&typeof cell==='object'&&Object.prototype.hasOwnProperty.call(cell,'value')&&guard++<8){if(cell.style!==undefined)style=cell.style;cell=cell.value}return {value:cell,style}};
  let cols=widths.length?'<cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols>':'';
  let xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="23"/>'+cols+'<sheetData>';
  rows.forEach((row,ri)=>{
-  const values=row.map(cell=>cell&&typeof cell==='object'&&Object.prototype.hasOwnProperty.call(cell,'value')?String(cell.value??''):String(cell??''));
+  const values=row.map(cell=>{const v=unpack(cell).value;return String(v??'')});
   const maxLen=Math.max(0,...values.map(v=>Array.from(v).length));
-  const rowHeight=Math.min(72,Math.max(23, maxLen>58?42:maxLen>34?32:23));
+  const rowHeight=Math.min(72,Math.max(23,maxLen>58?42:maxLen>34?32:23));
   xml+='<row r="'+(ri+1)+'" ht="'+rowHeight+'" customHeight="1">';
-  row.forEach((cell,ci)=>{
-   if(cell===null||cell===undefined)return;
-   let ref=xlsxCol(ci+1)+(ri+1),style=cell&&typeof cell==='object'&&cell.style?cell.style:0;
-   if(cell&&typeof cell==='object'&&cell.formula){xml+='<c r="'+ref+'" s="'+style+'"><f>'+xlsxEscape(cell.formula)+'</f><v>'+Number(cell.value||0)+'</v></c>'}
-   else if(cell&&typeof cell==='object'&&Object.prototype.hasOwnProperty.call(cell,'value')){xml+='<c r="'+ref+'" t="inlineStr" s="'+style+'"><is><t xml:space="preserve">'+xlsxEscape(cell.value)+'</t></is></c>'}
-   else if(typeof cell==='number'){xml+='<c r="'+ref+'" t="n" s="'+style+'"><v>'+cell+'</v></c>'}
-   else{xml+='<c r="'+ref+'" t="inlineStr" s="'+style+'"><is><t xml:space="preserve">'+xlsxEscape(cell)+'</t></is></c>'}
+  row.forEach((raw,ci)=>{
+   if(raw===null||raw===undefined)return;
+   const cell=unpack(raw),value=cell.value,style=cell.style||0,ref=xlsxCol(ci+1)+(ri+1);
+   if(value===null||value===undefined)return;
+   if(value&&typeof value==='object'&&value.formula){xml+='<c r="'+ref+'" s="'+style+'"><f>'+xlsxEscape(value.formula)+'</f><v>'+Number(value.value||0)+'</v></c>'}
+   else if(typeof value==='number'&&Number.isFinite(value)){xml+='<c r="'+ref+'" t="n" s="'+style+'"><v>'+value+'</v></c>'}
+   else{xml+='<c r="'+ref+'" t="inlineStr" s="'+style+'"><is><t xml:space="preserve">'+xlsxEscape(value)+'</t></is></c>'}
   });
   xml+='</row>'
  });
@@ -303,12 +304,12 @@ function buildExpenseWorkbook(){
   const strCache='<c:strCache><c:ptCount val="'+catData.length+'"/>'+catData.map((v,i)=>'<c:pt idx="'+i+'"><c:v>'+esc(v)+'</c:v></c:pt>').join('')+'</c:strCache>',numCache='<c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="'+valData.length+'"/>'+valData.map((v,i)=>'<c:pt idx="'+i+'"><c:v>'+((Number(v)||0))+'</c:v></c:pt>').join('')+'</c:numCache>',catVal='<c:cat><c:strRef><c:f>'+catRange+'</c:f>'+strCache+'</c:strRef></c:cat><c:val><c:numRef><c:f>'+valRange+'</c:f>'+numCache+'<c:numFmt formatCode="#,##0" sourceLinked="0"/></c:numRef></c:val>';
   let plot,legend='';
   if(type==='pie'){
-   plot='<c:pieChart><c:varyColors val="1"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>'+esc(title)+'</c:v></c:tx>'+catVal+piePoints+'</c:ser><c:dLbls><c:showLegendKey val="0"/><c:showPercent val="1"/><c:showCategoryName val="1"/><c:showLeaderLines val="1"/>'+rtlText+'</c:dLbls><c:firstSliceAng val="270"/></c:pieChart>';
+   plot='<c:pieChart><c:varyColors val="1"/><c:ser><c:idx val="0"/><c:order val="0"/>'+catVal+piePoints+'</c:ser><c:dLbls><c:showLegendKey val="0"/><c:showPercent val="1"/><c:showCategoryName val="1"/><c:showLeaderLines val="1"/>'+rtlText+'</c:dLbls><c:firstSliceAng val="270"/></c:pieChart>';
    legend='<c:legend><c:legendPos val="b"/><c:layout/>'+rtlText+'</c:legend>';
   }else{
    const seriesStyle=type==='bar'?'<c:spPr><a:solidFill><a:srgbClr val="777777"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="444444"/></a:solidFill></a:ln></c:spPr>':'<c:spPr><a:ln w="28575"><a:solidFill><a:srgbClr val="555555"/></a:solidFill></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr><a:solidFill><a:srgbClr val="555555"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr></c:marker>';
    const axes='<c:catAx><c:axId val="48650112"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="b"/><c:tickLblPos val="nextTo"/><c:tickLblSkip val="1"/><c:tickMarkSkip val="1"/><c:crossAx val="48672768"/><c:crosses val="autoZero"/>'+rtlText+'</c:catAx><c:valAx><c:axId val="48672768"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="E3E3E3"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="#,##0" sourceLinked="0"/><c:crossAx val="48650112"/><c:crosses val="autoZero"/><c:crossBetween val="between"/>'+rtlText+'</c:valAx>';
-   plot=type==='bar'?'<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>'+esc(title)+'</c:v></c:tx>'+seriesStyle+catVal+'</c:ser><c:gapWidth val="85"/><c:overlap val="0"/><c:axId val="48650112"/><c:axId val="48672768"/></c:barChart>'+axes:'<c:lineChart><c:grouping val="standard"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>'+esc(title)+'</c:v></c:tx>'+seriesStyle+catVal+'</c:ser><c:axId val="48650112"/><c:axId val="48672768"/></c:lineChart>'+axes;
+   plot=type==='bar'?'<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:ser><c:idx val="0"/><c:order val="0"/>'+seriesStyle+catVal+'</c:ser><c:gapWidth val="85"/><c:overlap val="0"/><c:axId val="48650112"/><c:axId val="48672768"/></c:barChart>'+axes:'<c:lineChart><c:grouping val="standard"/><c:ser><c:idx val="0"/><c:order val="0"/>'+seriesStyle+catVal+'</c:ser><c:axId val="48650112"/><c:axId val="48672768"/></c:lineChart>'+axes;
   }
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:lang val="fa-IR"/><c:chart><c:title><c:tx><c:rich><a:bodyPr rtlCol="1"/><a:lstStyle/><a:p><a:pPr rtl="1"/><a:r><a:rPr lang="fa-IR" sz="1250" b="1"/><a:t>'+esc(title)+'</a:t></a:r><a:endParaRPr lang="fa-IR"/></a:p></c:rich></c:tx><c:overlay val="0"/>'+rtlText+'</c:title><c:plotArea><c:layout/>'+plot+'</c:plotArea>'+legend+'<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>'
  };
