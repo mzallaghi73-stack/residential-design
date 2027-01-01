@@ -46,7 +46,7 @@ window.ZaalNativeShare = {
     return true;
   },
   async saveTextFile({ path, text }) {
-    const safePath = String(path || '').replace(/^\\/+/, '');
+    const safePath = String(path || '').replace(/^\/+/, '');
     if (!safePath.startsWith('ZAAL FINANCE/شهرری/')) {
       throw new Error('مسیر ذخیره‌سازی بستهٔ خروجی معتبر نیست.');
     }
