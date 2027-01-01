@@ -392,13 +392,10 @@ jobs:
                       String date = prefs.getString("date", "");
                       views.setTextViewText(R.id.widget_amount, amount + " تومان");
                       views.setTextViewText(R.id.widget_meta, category + "  ·  " + description + (date.isEmpty() ? "" : "  ·  " + date));
-                      Intent launch = new Intent(context, MainActivity.class);
-                      launch.setAction(ACTION_ADD_EXPENSE);
-                      launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                      Intent launch = new Intent(context, ZaalWidgetQuickAddActivity.class);
                       PendingIntent pending = PendingIntent.getActivity(context, 7341, launch,
                               PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                       views.setOnClickPendingIntent(R.id.widget_add, pending);
-                      views.setOnClickPendingIntent(R.id.widget_root, pending);
                       manager.updateAppWidget(id, views);
                   }
               }
@@ -433,6 +430,137 @@ jobs:
                   raise SystemExit("Could not safely register the ZAAL widget bridge in MainActivity")
               main.write_text(activity, encoding="utf-8")
 
+          quick_activity = r'''package PKG;
+
+          import android.app.Activity;
+          import android.app.AlertDialog;
+          import android.content.SharedPreferences;
+          import android.graphics.Color;
+          import android.graphics.Typeface;
+          import android.icu.util.PersianCalendar;
+          import android.os.Bundle;
+          import android.text.InputType;
+          import android.text.Editable;
+          import android.text.TextWatcher;
+          import android.view.Gravity;
+          import android.view.ViewGroup;
+          import android.widget.ArrayAdapter;
+          import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.Spinner;
+          import android.widget.TextView;
+          import android.widget.Toast;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.text.NumberFormat;
+          import java.util.ArrayList;
+          import java.util.Locale;
+          import java.util.UUID;
+
+          public class ZaalWidgetQuickAddActivity extends Activity {
+              private final int ink = Color.rgb(38,61,89);
+              private final int blue = Color.rgb(82,118,155);
+              private final int muted = Color.rgb(132,145,160);
+              private EditText title, amount, date, desc;
+              private Spinner category;
+              private JSONArray savedCategories = new JSONArray();
+
+              private TextView label(String value) {
+                  TextView v = new TextView(this);
+                  v.setText(value); v.setTextColor(muted); v.setTextSize(12);
+                  v.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,-2);
+                  lp.topMargin = dp(9); v.setLayoutParams(lp); return v;
+              }
+              private int dp(float v) { return (int)(v*getResources().getDisplayMetrics().density+0.5f); }
+              private EditText field(String hint, int type) {
+                  EditText e = new EditText(this);
+                  e.setSingleLine(true); e.setTextSize(14); e.setTextColor(ink);
+                  e.setHintTextColor(muted); e.setHint(hint); e.setInputType(type);
+                  e.setPadding(dp(11),dp(7),dp(11),dp(7));
+                  e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xffdce4ec));
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(43));
+                  lp.topMargin=dp(4); e.setLayoutParams(lp); return e;
+              }
+              @Override public void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                  getWindow().setLayout((int)(getResources().getDisplayMetrics().widthPixels*0.92),-2);
+                  showForm();
+              }
+              private void showForm() {
+                  SharedPreferences prefs=getSharedPreferences("CapacitorStorage",MODE_PRIVATE);
+                  JSONObject snapshot=null;
+                  try { snapshot=new JSONObject(prefs.getString("zaal-finance-data-v1","{}")); } catch(Exception ignored) {}
+                  JSONArray cats=snapshot==null?null:snapshot.optJSONArray("categories");
+                  if(cats!=null) savedCategories=cats;
+                  ArrayList<String> names=new ArrayList<>();
+                  for(int i=0;i<savedCategories.length();i++) { Object x=savedCategories.opt(i); if(x instanceof String) names.add((String)x); else if(x instanceof JSONObject) names.add(((JSONObject)x).optString("name","")); }
+                  names.remove("");
+                  if(names.isEmpty()){names.add("خرید مصالح");names.add("دستمزد");names.add("حمل‌ونقل");names.add("شهرداری");names.add("سایر");}
+                  LinearLayout form=new LinearLayout(this);
+                  form.setOrientation(LinearLayout.VERTICAL); form.setPadding(dp(18),dp(8),dp(18),dp(12));
+                  form.setBackgroundColor(Color.WHITE);
+                  TextView heading=new TextView(this); heading.setText("ثبت هزینه جدید");
+                  heading.setTextColor(ink); heading.setTextSize(18); heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+                  heading.setGravity(Gravity.CENTER_VERTICAL); form.addView(heading);
+                  form.addView(label("دسته‌بندی"));
+                  category=new Spinner(this);
+                  ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names);
+                  category.setAdapter(adapter); form.addView(category,new LinearLayout.LayoutParams(-1,dp(42)));
+                  form.addView(label("عنوان هزینه")); title=field("عنوان هزینه",InputType.TYPE_CLASS_TEXT); form.addView(title);
+                  form.addView(label("مبلغ (تومان)")); amount=field("مبلغ به تومان",InputType.TYPE_CLASS_NUMBER); form.addView(amount);
+                  amount.addTextChangedListener(new TextWatcher(){boolean busy; public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){} public void afterTextChanged(Editable e){if(busy)return;busy=true;String raw=e.toString().replace(",","").replaceAll("[^0-9]","");String formatted;try{formatted=raw.isEmpty()?"":NumberFormat.getIntegerInstance(Locale.US).format(Long.parseLong(raw));}catch(Exception ex){formatted=raw;}amount.setText(formatted);amount.setSelection(formatted.length());busy=false;}});
+                  form.addView(label("تاریخ شمسی"));
+                  date=field("۱۴۰۵/۰۱/۰۱",InputType.TYPE_CLASS_TEXT);
+                  PersianCalendar pc=new PersianCalendar();
+                  date.setText(String.format(Locale.US,"%04d/%02d/%02d",pc.get(PersianCalendar.YEAR),pc.get(PersianCalendar.MONTH)+1,pc.get(PersianCalendar.DAY_OF_MONTH)));
+                  form.addView(date);
+                  form.addView(label("توضیحات (اختیاری)")); desc=field("توضیحات",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES); form.addView(desc);
+                  AlertDialog dialog=new AlertDialog.Builder(this).setView(form).setNegativeButton("انصراف",(d,w)->finish()).setPositiveButton("ثبت هزینه",null).create();
+                  dialog.setOnShowListener(d->{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(blue);dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(muted);dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->save(dialog));});
+                  dialog.setOnCancelListener(d->finish()); dialog.show();
+                  dialog.getWindow().setLayout((int)(getResources().getDisplayMetrics().widthPixels*0.92),-2);
+              }
+              private void save(AlertDialog dialog) {
+                  String t=title.getText().toString().trim(), raw=amount.getText().toString().replace(",","").trim();
+                  String dt=date.getText().toString().trim();
+                  if(t.isEmpty()){title.setError("عنوان هزینه را وارد کنید");return;}
+                  long value; try{value=Long.parseLong(raw);}catch(Exception e){amount.setError("مبلغ معتبر وارد کنید");return;}
+                  if(value<1){amount.setError("مبلغ معتبر وارد کنید");return;}
+                  if(!dt.matches("\\d{4}/\\d{2}/\\d{2}")){date.setError("تاریخ شمسی را کامل وارد کنید");return;}
+                  try {
+                      SharedPreferences cap=getSharedPreferences("CapacitorStorage",MODE_PRIVATE);
+                      JSONObject snapshot=new JSONObject(cap.getString("zaal-finance-data-v1","{}"));
+                      JSONArray expenses=snapshot.optJSONArray("expenses"); if(expenses==null)expenses=new JSONArray();
+                      JSONObject item=new JSONObject(); item.put("id",String.valueOf(System.currentTimeMillis()));
+                      item.put("category",String.valueOf(category.getSelectedItem())); item.put("title",t);
+                      item.put("amount",value); item.put("date",dt); item.put("desc",desc.getText().toString().trim());
+                      expenses.put(item); snapshot.put("expenses",expenses);
+                      JSONObject sync=snapshot.optJSONObject("syncMeta"); if(sync==null)sync=new JSONObject();
+                      JSONArray ops=sync.optJSONArray("ops"); if(ops==null)ops=new JSONArray();
+                      JSONArray seen=sync.optJSONArray("seen"); if(seen==null)seen=new JSONArray();
+                      String device="android-widget", opId=device+":"+UUID.randomUUID().toString();
+                      JSONObject op=new JSONObject(); op.put("opId",opId); op.put("deviceId",device); op.put("ts",System.currentTimeMillis());
+                      op.put("type","expense.upsert"); op.put("record",new JSONObject(item.toString()));
+                      ops.put(op); seen.put(opId); sync.put("ops",ops); sync.put("seen",seen);
+                      if(!sync.has("queue"))sync.put("queue",new JSONArray()); if(!sync.has("deferred"))sync.put("deferred",new JSONArray());
+                      snapshot.put("syncMeta",sync); snapshot.put("version",1); snapshot.put("savedAt",System.currentTimeMillis());
+                      cap.edit().putString("zaal-finance-data-v1",snapshot.toString()).apply();
+                      SharedPreferences.Editor w=getSharedPreferences("zaal_widget",MODE_PRIVATE).edit();
+                      w.putString("amount",NumberFormat.getIntegerInstance(new Locale("fa","IR")).format(value));
+                      w.putString("category",String.valueOf(category.getSelectedItem()));
+                      w.putString("description",desc.getText().toString().trim().isEmpty()?t:desc.getText().toString().trim());
+                      w.putString("date",dt); w.apply();
+                      ZaalFinanceWidgetProvider.refresh(this);
+                      Toast.makeText(this,"هزینه ذخیره شد",Toast.LENGTH_SHORT).show();
+                      dialog.dismiss(); finish();
+                  } catch(Exception e){Toast.makeText(this,"ذخیره هزینه انجام نشد: "+e.getMessage(),Toast.LENGTH_LONG).show();}
+              }
+          }
+          '''.replace("PKG", pkg)
+          (java_root / "ZaalWidgetQuickAddActivity.java").write_text(quick_activity, encoding="utf-8")
+
           drawable = root / "res/drawable"
           drawable.mkdir(parents=True, exist_ok=True)
           (drawable / "zaal_widget_bg.xml").write_text(r'''<?xml version="1.0" encoding="utf-8"?>
@@ -448,13 +576,13 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/widget_root" android:layout_width="match_parent"
               android:layout_height="match_parent" android:orientation="vertical"
-              android:padding="13dp" android:background="@drawable/zaal_widget_bg"
+              android:padding="8dp" android:background="@drawable/zaal_widget_bg"
               android:layoutDirection="rtl">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                   android:orientation="horizontal" android:gravity="center_vertical">
                   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                       android:text="ZAAL FINANCE" android:textColor="#263D59"
-                      android:textStyle="bold" android:textSize="12sp"/>
+                      android:textStyle="bold" android:textSize="11sp"/>
                   <TextView android:layout_width="0dp" android:layout_height="wrap_content"
                       android:layout_weight="1" android:gravity="end" android:text="پروژه شهرری"
                       android:textColor="#8491A0" android:textSize="10sp"/>
@@ -476,8 +604,8 @@ jobs:
                           android:ellipsize="end"/>
                   </LinearLayout>
                   <Button android:id="@+id/widget_add" android:layout_width="wrap_content"
-                      android:layout_height="42dp" android:minWidth="82dp" android:paddingLeft="10dp"
-                      android:paddingRight="10dp" android:text="+ ثبت هزینه"
+                      android:layout_height="34dp" android:minWidth="78dp" android:paddingLeft="8dp"
+                      android:paddingRight="8dp" android:text="+ ثبت هزینه"
                       android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="11sp"
                       android:backgroundTint="#52769B"/>
               </LinearLayout>
@@ -487,8 +615,8 @@ jobs:
           xml.mkdir(parents=True, exist_ok=True)
           (xml / "zaal_finance_widget_info.xml").write_text(r'''<?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:minWidth="250dp" android:minHeight="112dp"
-              android:minResizeWidth="220dp" android:minResizeHeight="100dp"
+              android:minWidth="250dp" android:minHeight="80dp"
+              android:minResizeWidth="220dp" android:minResizeHeight="72dp"
               android:updatePeriodMillis="0" android:initialLayout="@layout/zaal_finance_widget"
               android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
               android:description="@string/zaal_widget_description"/>''', encoding="utf-8")
@@ -500,6 +628,8 @@ jobs:
 
           manifest = root / "AndroidManifest.xml"
           m = manifest.read_text(encoding="utf-8")
+          if "ZaalWidgetQuickAddActivity" not in m:
+              m = m.replace("</application>", '<activity android:name=".ZaalWidgetQuickAddActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Light.Dialog.Alert" />\\n</application>')
           if "ZaalFinanceWidgetProvider" not in m:
               receiver = """
               <receiver android:name=".ZaalFinanceWidgetProvider" android:exported="true" android:label="ZAAL FINANCE">
