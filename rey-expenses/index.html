@@ -103,9 +103,9 @@ body.intro-login-ready #authGate{opacity:1;visibility:visible;pointer-events:aut
 #zaalSplash.leaving{background:#fff}
 @keyframes zaalFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes zaalFadeOut{from{opacity:1}to{opacity:0}}
-@keyframes zaalShadow{from{filter:drop-shadow(0 0 0 rgba(0,0,0,0))}to{filter:drop-shadow(0 20px 28px rgba(0,0,0,.30))}}
+@keyframes zaalShadow{from{filter:drop-shadow(0 0 0 rgba(0,0,0,0))}to{filter:drop-shadow(0 30px 16px rgba(0,0,0,.48))}}
 
-@media(prefers-reduced-motion:reduce){.zaal-logo-wipe{animation:none;opacity:1}.zaal-logo-art{animation:none;filter:drop-shadow(0 20px 28px rgba(0,0,0,.30))}#authGate{transition:none}#zaalSplash.leaving .zaal-logo-wipe{animation:none;opacity:0}}
+@media(prefers-reduced-motion:reduce){.zaal-logo-wipe{animation:none;opacity:1}.zaal-logo-art{animation:none;filter:drop-shadow(0 30px 16px rgba(0,0,0,.48))}#authGate{transition:none}#zaalSplash.leaving .zaal-logo-wipe{animation:none;opacity:0}}
 </style><main>
 <header class="top"><div><div class="eyebrow">پروژه ساختمانی · شهرری</div><h1>مدیریت هزینه‌ها</h1><div class="sub">ثبت و پیگیری مخارج پروژه</div></div><div style="display:flex;gap:7px;align-items:center"><button class="ghost" id="authLogout" style="padding:11px 12px;border-radius:14px;white-space:nowrap">خروج</button><button class="ghost" id="syncOpen" style="padding:11px 14px;border-radius:14px;white-space:nowrap">⇄ همگام‌سازی</button></div></header><button class="pending-float" id="deferredOpen" hidden>● موارد نیازمند بررسی <span class="pending-count" id="deferredBadge">۰</span></button>
 <section class="glass hero"><h2 class="overview-title">نمای کلی پروژه</h2><div class="ring" id="ring"><div class="ringin"><small id="ringLabel">مجموع هزینه‌ها</small><strong id="grand">۰</strong><small>تومان</small></div></div><div class="chart-wrap"><div id="trendChart"></div></div></section>
