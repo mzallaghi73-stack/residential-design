@@ -403,7 +403,7 @@ async function exportExcelReport(){
    }
   }
   downloadExportBlob(blob,name);toast('دانلود گزارش اکسل آغاز شد');
- }catch(err){console.error('Excel report export failed',err);alert('ساخت گزارش اکسل انجام نشد. دوباره تلاش کنید.')}
+ }catch(err){console.error('Excel report export failed',err);const detail=err&&err.message?err.message:String(err||'خطای نامشخص');alert('ساخت گزارش اکسل انجام نشد.\nجزئیات خطا: '+detail)}
  finally{button.disabled=false}
 }
 
