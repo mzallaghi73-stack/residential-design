@@ -252,7 +252,7 @@ function exportCode(){const bytes=new Uint8Array(4);crypto.getRandomValues(bytes
 function downloadExportBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)}
 async function exportPackage(){
  const created=new Date(),dateLabel=today(),code=exportCode();
- currentExportName='ZAAL-FINANCE-شهرری-'+dateLabel.replace(/\\//g,'-')+'-'+code+'.json';
+ currentExportName='ZAAL-FINANCE-شهرری-'+dateLabel.split('/').join('-')+'-'+code+'.json';
  currentExportPayload={format:'rey-expense-sync',version:1,createdAt:created.toISOString(),sourceDeviceId:deviceId,operations:syncMeta.ops};
  const json=JSON.stringify(currentExportPayload,null,2),blob=new Blob([json],{type:'application/json'});
  currentExportFile=new File([blob],currentExportName,{type:'application/json'});
@@ -270,7 +270,7 @@ async function exportPackage(){
    $('syncStatus').textContent='پوشه انتخاب شد؛ در حال نوشتن فایل خروجی…';
    const appFolder=await root.getDirectoryHandle('ZAAL FINANCE',{create:true});
    const projectFolder=await appFolder.getDirectoryHandle('شهرری',{create:true});
-   const dateFolder=await projectFolder.getDirectoryHandle(dateLabel.replace(/\\//g,'-'),{create:true});
+   const dateFolder=await projectFolder.getDirectoryHandle(dateLabel.split('/').join('-'),{create:true});
    const handle=await dateFolder.getFileHandle(currentExportName,{create:true});
    const writable=await handle.createWritable();
    await writable.write(blob);
