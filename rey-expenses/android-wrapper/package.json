@@ -1,6 +1,6 @@
 {
   "name": "rey-expenses-android",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Android wrapper for Rey Expenses web app",
   "scripts": {},
