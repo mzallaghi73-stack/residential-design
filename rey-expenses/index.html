@@ -298,15 +298,27 @@ async function exportPackage(){
  }
 }
 async function shareExportPackage(){
- if(!currentExportFile)return;
  try{
-  if(navigator.canShare&&navigator.canShare({files:[currentExportFile]})&&navigator.share){
+  if(!currentExportFile){
+   if(!currentExportPayload){toast('ابتدا بستهٔ خروجی را بسازید');return}
+   const payload=JSON.stringify(currentExportPayload,null,2);
+   currentExportFile=new File([payload],currentExportName||'ZAAL-FINANCE-شهرری.json',{type:'application/json'});
+  }
+  if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[currentExportFile]})){
    await navigator.share({title:'بسته تغییرات ZAAL FINANCE',text:'بسته همگام‌سازی پروژه شهرری',files:[currentExportFile]});
-  }else if(navigator.share){
-   await navigator.share({title:'بسته تغییرات ZAAL FINANCE',text:'فایل: '+currentExportName});
-   toast('این مرورگر امکان پیوست فایل در اشتراک‌گذاری را ندارد');
-  }else toast('اشتراک‌گذاری فایل در این مرورگر پشتیبانی نمی‌شود');
- }catch(e){if(!e||e.name!=='AbortError')toast('اشتراک‌گذاری انجام نشد')}
+   toast('پنجرهٔ اشتراک‌گذاری باز شد');
+   return;
+  }
+  const blob=new Blob([JSON.stringify(currentExportPayload,null,2)],{type:'application/json'});
+  downloadExportBlob(blob,currentExportName||'ZAAL-FINANCE-شهرری.json');
+  $('exportPackageStatus').textContent='این مرورگر اشتراک‌گذاری مستقیم فایل را پشتیبانی نمی‌کند؛ فایل دوباره دانلود شد. آن را از فایل‌منیجر انتخاب و ارسال کنید.';
+  toast('فایل برای ارسال از فایل‌منیجر دانلود شد');
+ }catch(e){
+  if(e&&e.name==='AbortError'){toast('اشتراک‌گذاری لغو شد');return}
+  const reason=e&&e.message?e.message:'خطای نامشخص';
+  $('exportPackageStatus').textContent='اشتراک‌گذاری ناموفق بود: '+reason;
+  toast('اشتراک‌گذاری ناموفق بود؛ دوباره تلاش کنید');
+ }
 }
 function duplicateLevel(r){if(!r||r.type!=='expense.upsert')return '';let x=r.record;if(!x)return '';let same=expenses.map(e=>({e,n:[e.amount==x.amount,e.date===x.date,e.category===x.category,e.title===x.title].filter(Boolean).length})).filter(z=>z.n>=3).sort((a,b)=>b.n-a.n)[0];return same?{count:same.n,expense:same.e}:null}
 function normalizeQueue(){syncMeta.queue=syncMeta.queue.map(x=>x&&x.op?x:{op:x,status:'pending'}).filter(x=>x.op&&x.op.opId)}
