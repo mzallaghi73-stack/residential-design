@@ -136,6 +136,7 @@ jobs:
           manifest.write_text(m,encoding="utf-8")
           print("Android-only biometric login and explicit launcher icon references installed.")
           PY
+          npx cap copy android
 
       - name: Generate ZAAL FINANCE launcher icon
         working-directory: rey-expenses/android-wrapper
@@ -193,9 +194,9 @@ jobs:
           (anydpi/"ic_zaal_finance_round.xml").write_text(xml, encoding="utf-8")
           values = root/"values"
           values.mkdir(parents=True, exist_ok=True)
-          colors = values/"ic_launcher_background.xml"
+          colors = values/"zaal_finance_icon_background.xml"
           colors.write_text('''<?xml version="1.0" encoding="utf-8"?>
-          <resources><color name="ic_launcher_background">#F5F2EA</color></resources>
+          <resources><color name="zaal_finance_icon_background">#F5F2EA</color></resources>
           ''', encoding="utf-8")
           print(f"Generated launcher icons from {source}; cropped logo size: {logo.size}")
           PY
