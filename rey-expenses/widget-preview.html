@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
 .stage{width:min(100%,520px)}.hint{text-align:center;color:#8994a1;font-size:12px;margin:0 0 16px}
 .widget{background:var(--paper);border:1px solid #e9edf2;border-radius:19px;padding:15px 17px;box-shadow:0 8px 26px rgba(34,54,78,.055)}
-.top{display:flex;align-items:center;gap:10px}.logo{display:block;width:29px;height:29px;flex:0 0 29px;object-fit:contain;object-position:center}.brand{font-size:13px;font-weight:700;letter-spacing:.7px;color:#263d59}.project{margin-right:auto;font-size:11px;color:var(--muted);background:#f5f7f9;padding:6px 9px;border-radius:8px}
+.top{display:flex;align-items:center;gap:10px}.logo{display:block;width:40px;height:40px;flex:0 0 40px;object-fit:contain;object-position:center}.brand{font-size:13px;font-weight:700;letter-spacing:.7px;color:#263d59}.project{margin-right:auto;display:inline-flex;align-items:center;gap:6px;font-size:11px;line-height:1;color:var(--muted);background:#f5f7f9;padding:7px 9px;border-radius:8px}.project-icon{display:block;width:14px;height:14px;flex:0 0 14px;align-self:center}
 .main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}.amount-label{font-size:11px;color:var(--muted);margin-bottom:5px}.amount{font-size:clamp(20px,5.3vw,27px);font-weight:700;letter-spacing:-.7px;color:#263d59;white-space:nowrap;direction:ltr;text-align:right}.unit{font-size:11px;font-weight:400;color:#8995a3;margin-right:4px}
 .latest-meta{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:6px;color:#8995a3;font-size:10px;line-height:1.6}.latest-meta span{white-space:nowrap}.add{border:0;border-radius:11px;background:#52769b;color:#fff;font:600 12px Tahoma,sans-serif;padding:12px 14px;white-space:nowrap;cursor:pointer;transition:background .15s}.add:active{background:#3f6286}
 .foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:12px;padding-top:9px;color:#8995a3;font-size:10px}
@@ -19,7 +19,7 @@
 <body><main class="stage">
 <p class="hint">پیش‌نمایش آزمایشی ویجت · اندازه کم‌ارتفاع</p>
 <section class="widget" aria-label="ZAAL FINANCE widget">
-<header class="top"><img class="logo" src="./little%20logo.png" alt="Little Logo"><span class="brand">ZAAL FINANCE</span><span class="project">پروژه شهرری</span></header>
+<header class="top"><img class="logo" src="./little%20logo.png" alt="Little Logo"><span class="brand">ZAAL FINANCE</span><span class="project"><svg class="project-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M8 9h.01M12 9h.01M16 9h.01M8 12h.01M16 12h.01"/></svg><span>پروژه شهرری</span></span></header>
 <div class="main"><div><div class="amount-label">آخرین هزینه ثبت‌شده</div><div class="amount" id="total" data-value="8500000">۸,۵۰۰,۰۰۰ <span class="unit">تومان</span></div><div class="latest-meta"><span id="latestCategory">خرید مصالح</span><span id="latestDescription">سیمان و ماسه</span><span id="latestDate">۱۴۰۵/۱۰/۱۱</span></div></div><button class="add" id="toggle">+ ثبت هزینه</button></div>
 
 <form class="form" id="form">
