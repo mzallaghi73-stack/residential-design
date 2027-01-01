@@ -91,6 +91,69 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Generate ZAAL FINANCE launcher icon
+        working-directory: rey-expenses/android-wrapper
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          root = Path("android/app/src/main/res")
+          source = Path("www/little logo.png")
+          if not source.exists():
+              raise SystemExit("The Little Logo asset is missing from the Android web bundle.")
+          logo = Image.open(source).convert("RGBA")
+          alpha = logo.getchannel("A")
+          bbox = alpha.getbbox()
+          if not bbox:
+              raise SystemExit("The Little Logo has no visible pixels.")
+          logo = logo.crop(bbox)
+          bg = (245, 242, 234, 255)
+
+          # Standard launcher bitmap: crop transparent margins, then use almost
+          # the entire square while preserving the original logo proportions.
+          def fit(canvas_size, fraction):
+              canvas = Image.new("RGBA", (canvas_size, canvas_size), bg)
+              mark = logo.copy()
+              mark.thumbnail((int(canvas_size*fraction), int(canvas_size*fraction)), Image.Resampling.LANCZOS)
+              canvas.alpha_composite(mark, ((canvas_size-mark.width)//2, (canvas_size-mark.height)//2))
+              return canvas.convert("RGB")
+
+          for folder, size in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+              out = root / folder
+              out.mkdir(parents=True, exist_ok=True)
+              icon = fit(size, 0.96)
+              icon.save(out/"ic_launcher.png", quality=100)
+              icon.save(out/"ic_launcher_round.png", quality=100)
+
+          # Adaptive icons: keep the mark inside Android's central safe zone
+          # so launcher masks do not clip it, while maximizing its visible size.
+          foreground = Image.new("RGBA", (432,432), (0,0,0,0))
+          mark = logo.copy()
+          mark.thumbnail((276,276), Image.Resampling.LANCZOS)
+          foreground.alpha_composite(mark, ((432-mark.width)//2, (432-mark.height)//2))
+          drawable = root/"drawable"
+          drawable.mkdir(parents=True, exist_ok=True)
+          foreground.save(drawable/"ic_launcher_foreground.png")
+          anydpi = root/"mipmap-anydpi-v26"
+          anydpi.mkdir(parents=True, exist_ok=True)
+          xml = '''<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          '''
+          (anydpi/"ic_launcher.xml").write_text(xml, encoding="utf-8")
+          (anydpi/"ic_launcher_round.xml").write_text(xml, encoding="utf-8")
+          values = root/"values"
+          values.mkdir(parents=True, exist_ok=True)
+          colors = values/"ic_launcher_background.xml"
+          colors.write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <resources><color name="ic_launcher_background">#F5F2EA</color></resources>
+          ''', encoding="utf-8")
+          print(f"Generated launcher icons from {source}; cropped logo size: {logo.size}")
+          PY
+
       - name: Build debug APK
         working-directory: rey-expenses/android-wrapper
         run: |
