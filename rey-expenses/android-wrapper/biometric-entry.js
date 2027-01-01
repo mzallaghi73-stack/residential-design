@@ -1,4 +1,19 @@
 import { BiometricAuth, AndroidBiometryStrength } from '@aparajita/capacitor-biometric-auth';
+import { Preferences } from '@capacitor/preferences';
+
+let storageWriteQueue = Promise.resolve();
+window.ZaalStorage = {
+  async get() {
+    const { value } = await Preferences.get({ key: 'zaal-finance-data-v1' });
+    return value;
+  },
+  set(value) {
+    storageWriteQueue = storageWriteQueue.then(() =>
+      Preferences.set({ key: 'zaal-finance-data-v1', value })
+    );
+    return storageWriteQueue;
+  }
+};
 
 window.ZaalBiometric = {
   async check() {
