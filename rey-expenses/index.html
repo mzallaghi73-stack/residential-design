@@ -280,7 +280,7 @@ async function exportPackage(){
   $('exportShare').disabled=false;
   $('syncStatus').textContent='فایل خروجی شامل '+money(currentExportPayload.operations.length)+' عملیات است.';
  }catch(e){
-  if(e&&e.name==='AbortError')$('exportPackageStatus').textContent='انتخاب پوشه لغو شد. برای ذخیره دوباره، دکمهٔ خروجی بسته تغییرات را بزنید.';
+  if(e&&e.name==='AbortError')$('exportPackageStatus').textContent='انتخاب پوشه لغو شد. این پنجره را ببند و دوباره «خروجی بستهٔ تغییرات» را بزن تا ذخیره را تکرار کنی.';
   else $('exportPackageStatus').textContent='ذخیره فایل ناموفق بود: '+(e&&e.message?e.message:'خطای نامشخص');
  }
 }
