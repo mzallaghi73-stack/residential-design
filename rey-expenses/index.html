@@ -299,18 +299,30 @@ async function exportPackage(){
 }
 async function shareExportPackage(){
  try{
-  if(!currentExportFile){
-   if(!currentExportPayload){toast('ابتدا بستهٔ خروجی را بسازید');return}
-   const payload=JSON.stringify(currentExportPayload,null,2);
-   currentExportFile=new File([payload],currentExportName||'ZAAL-FINANCE-شهرری.json',{type:'application/json'});
+  if(!currentExportPayload){toast('ابتدا بستهٔ خروجی را بسازید');return}
+  const json=JSON.stringify(currentExportPayload,null,2);
+  const filename=currentExportName||'ZAAL-FINANCE-شهرری.json';
+  if(window.Capacitor?.isNativePlatform?.()){
+   if(!window.ZaalNativeShare?.shareTextFile)throw new Error('ماژول اشتراک‌گذاری بومی در این نسخه بارگذاری نشده است. اپ را به‌روزرسانی کنید.');
+   $('exportPackageStatus').textContent='در حال آماده‌سازی پنجرهٔ اشتراک‌گذاری اندروید…';
+   await window.ZaalNativeShare.shareTextFile({
+    filename,
+    text:json,
+    title:'بسته تغییرات ZAAL FINANCE',
+    message:'بسته همگام‌سازی پروژه شهرری'
+   });
+   $('exportPackageStatus').textContent='فایل به پنجرهٔ اشتراک‌گذاری اندروید ارسال شد.';
+   toast('پنجرهٔ اشتراک‌گذاری اندروید باز شد');
+   return;
   }
+  if(!currentExportFile)currentExportFile=new File([json],filename,{type:'application/json'});
   if(typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[currentExportFile]})){
    await navigator.share({title:'بسته تغییرات ZAAL FINANCE',text:'بسته همگام‌سازی پروژه شهرری',files:[currentExportFile]});
    toast('پنجرهٔ اشتراک‌گذاری باز شد');
    return;
   }
-  const blob=new Blob([JSON.stringify(currentExportPayload,null,2)],{type:'application/json'});
-  downloadExportBlob(blob,currentExportName||'ZAAL-FINANCE-شهرری.json');
+  const blob=new Blob([json],{type:'application/json'});
+  downloadExportBlob(blob,filename);
   $('exportPackageStatus').textContent='این مرورگر اشتراک‌گذاری مستقیم فایل را پشتیبانی نمی‌کند؛ فایل دوباره دانلود شد. آن را از فایل‌منیجر انتخاب و ارسال کنید.';
   toast('فایل برای ارسال از فایل‌منیجر دانلود شد');
  }catch(e){
