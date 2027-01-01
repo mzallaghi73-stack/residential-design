@@ -47,7 +47,7 @@ body:not(.auth-locked) main .cat.selected{background:rgba(234,241,247,.75)}
 body:not(.auth-locked) main .cat-add{background:rgba(245,247,250,.75);box-shadow:-2px 5px 10px rgba(35,53,72,.05)}
 
 
-header.top>div:first-child .eyebrow,header.top>div:first-child h1,header.top>div:first-child .sub{visibility:hidden}
+.top-brand{display:flex;align-items:center;min-height:42px}.top-brand img{display:block;width:clamp(112px,30vw,150px);max-height:48px;object-fit:contain;object-position:right center}
 </style></head><body class="auth-locked intro-splash-active"><section id="zaalSplash" aria-label="ZAAL ARCHITECTURE">
  <div class="zaal-logo-wipe">
   <img class="zaal-logo-art" src="little%20logo.png" alt="ZAAL ARCHITECTURE">
@@ -123,7 +123,7 @@ body:not(.auth-locked) #zaalSplash.watermark .zaal-logo-wipe{animation:zaalFadeT
 
 @media(prefers-reduced-motion:reduce){.zaal-logo-wipe{animation:none;opacity:.5}.zaal-logo-art{animation:none;filter:drop-shadow(-10px 30px 16px rgba(0,0,0,.48))}#authGate{transition:none}}
 </style><main>
-<header class="top"><div><div class="eyebrow">پروژه ساختمانی · شهرری</div><h1>مدیریت هزینه‌ها</h1><div class="sub">ثبت و پیگیری مخارج پروژه</div></div><div style="display:flex;gap:7px;align-items:center"><button class="ghost" id="authLogout" style="padding:11px 12px;border-radius:14px;white-space:nowrap">خروج</button><button class="ghost" id="syncOpen" style="padding:11px 14px;border-radius:14px;white-space:nowrap">⇄ همگام‌سازی</button></div></header><button class="pending-float" id="deferredOpen" hidden>● موارد نیازمند بررسی <span class="pending-count" id="deferredBadge">۰</span></button>
+<header class="top"><div class="top-brand"><img src="zaal-architecture-logo.png" alt="ZAAL ARCHITECTURE"></div><div style="display:flex;gap:7px;align-items:center"><button class="ghost" id="authLogout" style="padding:11px 12px;border-radius:14px;white-space:nowrap">خروج</button><button class="ghost" id="syncOpen" style="padding:11px 14px;border-radius:14px;white-space:nowrap">⇄ همگام‌سازی</button></div></header><button class="pending-float" id="deferredOpen" hidden>● موارد نیازمند بررسی <span class="pending-count" id="deferredBadge">۰</span></button>
 <section class="glass hero"><h2 class="overview-title">نمای کلی پروژه</h2><div class="ring" id="ring"><div class="ringin"><small id="ringLabel">مجموع هزینه‌ها</small><strong id="grand">۰</strong><small>تومان</small></div></div><div class="chart-wrap"><div id="trendChart"></div></div></section>
 <h2>دسته‌بندی هزینه‌ها</h2><section class="cats" id="cats"></section>
 <h2 id="listHeading">تمام هزینه‌ها</h2><div class="results"><span id="resultCount">۰ مورد</span><b id="resultSum">مجموع نتایج: ۰ تومان</b></div><section class="glass list" id="list"></section>
