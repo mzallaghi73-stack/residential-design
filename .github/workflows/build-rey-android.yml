@@ -589,13 +589,13 @@ jobs:
 
                   AlertDialog calendarDialog = new AlertDialog.Builder(this).setView(panel).create();
                   previous.setOnClickListener(v -> {
-                      month.add(Calendar.MONTH, -1);
+                      month.add(Calendar.MONTH, 1);
                       month.set(Calendar.DAY_OF_MONTH, 1);
                       pendingDay[0] = -1;
                       renderCalendarMonth(month, monthTitle, daysContainer, pendingDay, calendarDialog);
                   });
                   next.setOnClickListener(v -> {
-                      month.add(Calendar.MONTH, 1);
+                      month.add(Calendar.MONTH, -1);
                       month.set(Calendar.DAY_OF_MONTH, 1);
                       pendingDay[0] = -1;
                       renderCalendarMonth(month, monthTitle, daysContainer, pendingDay, calendarDialog);
@@ -631,6 +631,7 @@ jobs:
                           "مهر","آبان","آذر","دی","بهمن","اسفند"};
                   String[] weekNames = {"ش","ی","د","س","چ","پ","ج"};
                   NumberFormat faNumbers = NumberFormat.getIntegerInstance(new Locale("fa","IR"));
+                  faNumbers.setGroupingUsed(false);
                   monthTitle.setText(monthNames[month.get(Calendar.MONTH)] + " " +
                           faNumbers.format(month.get(Calendar.YEAR)));
                   daysContainer.removeAllViews();
