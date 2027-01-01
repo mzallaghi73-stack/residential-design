@@ -9,8 +9,8 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
 .stage{width:min(100%,520px)}.hint{text-align:center;color:#8994a1;font-size:12px;margin:0 0 16px}
 .widget{background:var(--paper);border:1px solid #e9edf2;border-radius:19px;padding:15px 17px;box-shadow:0 8px 26px rgba(34,54,78,.055)}
-.top{display:flex;align-items:center;gap:10px}.brand{font-size:13px;font-weight:700;letter-spacing:.7px;color:#263d59}.project{margin-right:auto;font-size:11px;color:var(--muted);background:#f5f7f9;padding:6px 9px;border-radius:8px;text-align:center;transform:translateX(-7px)}
-.main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}.amount-label{font-size:11px;color:var(--muted);margin-bottom:5px}.amount{font-size:clamp(20px,5.3vw,27px);font-weight:700;letter-spacing:-.7px;color:#263d59;white-space:nowrap;direction:ltr;text-align:right}.unit{font-size:11px;font-weight:400;color:#8995a3;margin-right:4px}
+.top{display:flex;align-items:center;gap:10px}.brand{font-size:13px;font-weight:700;letter-spacing:.7px;color:#263d59}.project-slot{margin-right:auto;width:120px;flex:0 0 120px;display:flex;justify-content:center}.project{font-size:11px;color:var(--muted);background:#f5f7f9;padding:6px 9px;border-radius:8px;text-align:center}
+.action-slot{width:120px;flex:0 0 120px;display:flex;justify-content:center}.main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}.amount-label{font-size:11px;color:var(--muted);margin-bottom:5px}.amount{font-size:clamp(20px,5.3vw,27px);font-weight:700;letter-spacing:-.7px;color:#263d59;white-space:nowrap;direction:ltr;text-align:right}.unit{font-size:11px;font-weight:400;color:#8995a3;margin-right:4px}
 .latest-meta{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:6px;color:#8995a3;font-size:10px;line-height:1.6}.latest-meta span{white-space:nowrap}.add{border:0;border-radius:11px;background:#52769b;color:#fff;font:600 12px Tahoma,sans-serif;padding:12px 14px;white-space:nowrap;cursor:pointer;transition:background .15s}.add:active{background:#3f6286}
 .foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:12px;padding-top:9px;color:#8995a3;font-size:10px}
 .form{display:none;margin-top:13px;border-top:1px solid var(--line);padding-top:13px;gap:9px}.form.open{display:grid}.form input,.form select{width:100%;border:1px solid #e1e7ed;border-radius:9px;background:#fbfcfd;padding:11px;color:#263d59;font:12px Tahoma,sans-serif;outline:none}.form input:focus,.form select:focus{border-color:#8ba4bf}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions{display:flex;gap:8px}.save,.cancel{border:0;border-radius:9px;padding:10px 14px;font:12px Tahoma,sans-serif;cursor:pointer}.save{background:#52769b;color:white}.cancel{background:#f0f3f6;color:#647386}
@@ -19,8 +19,8 @@
 <body><main class="stage">
 <p class="hint">پیش‌نمایش آزمایشی ویجت · اندازه کم‌ارتفاع</p>
 <section class="widget" aria-label="ZAAL FINANCE widget">
-<header class="top"><span class="brand">ZAAL FINANCE</span><span class="project">پروژه شهرری</span></header>
-<div class="main"><div><div class="amount-label">آخرین هزینه ثبت‌شده</div><div class="amount" id="total" data-value="8500000">۸,۵۰۰,۰۰۰ <span class="unit">تومان</span></div><div class="latest-meta"><span id="latestCategory">خرید مصالح</span><span id="latestDescription">سیمان و ماسه</span><span id="latestDate">۱۴۰۵/۱۰/۱۱</span></div></div><button class="add" id="toggle">+ ثبت هزینه</button></div>
+<header class="top"><span class="brand">ZAAL FINANCE</span><span class="project-slot"><span class="project">پروژه شهرری</span></span></header>
+<div class="main"><div><div class="amount-label">آخرین هزینه ثبت‌شده</div><div class="amount" id="total" data-value="8500000">۸,۵۰۰,۰۰۰ <span class="unit">تومان</span></div><div class="latest-meta"><span id="latestCategory">خرید مصالح</span><span id="latestDescription">سیمان و ماسه</span><span id="latestDate">۱۴۰۵/۱۰/۱۱</span></div></div><span class="action-slot"><button class="add" id="toggle">+ ثبت هزینه</button></span></div>
 
 <form class="form" id="form">
 <input id="title" placeholder="عنوان هزینه" required>
