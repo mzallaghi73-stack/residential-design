@@ -270,6 +270,275 @@ jobs:
           print(f"Generated launcher icons from {source}; cropped logo size: {logo.size}")
           PY
 
+
+      - name: Install ZAAL FINANCE home-screen widget
+        working-directory: rey-expenses/android-wrapper
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("android/app/src/main")
+          java_root = root / "java/com/mzallaghi/reyexpenses"
+          java_root.mkdir(parents=True, exist_ok=True)
+          main_files = list((root / "java").rglob("MainActivity.java"))
+          if len(main_files) != 1:
+              raise SystemExit(f"Expected one MainActivity.java, found {len(main_files)}")
+          main = main_files[0]
+          package = re.search(r"^package\\s+([\\w.]+);", main.read_text(encoding="utf-8"), re.M)
+          if not package:
+              raise SystemExit("Could not determine the Android application package")
+          pkg = package.group(1)
+          java_root = root / ("java/" + pkg.replace(".", "/"))
+          java_root.mkdir(parents=True, exist_ok=True)
+
+          plugin = r'''package PKG;
+
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.text.NumberFormat;
+          import java.util.Locale;
+
+          @CapacitorPlugin(name = "ZaalWidgetBridge")
+          public class ZaalWidgetBridgePlugin extends Plugin {
+              @PluginMethod
+              public void publishSnapshot(PluginCall call) {
+                  try {
+                      String raw = call.getString("snapshotJson", "{}");
+                      JSONObject snapshot = new JSONObject(raw == null ? "{}" : raw);
+                      JSONArray expenses = snapshot.optJSONArray("expenses");
+                      JSONObject latest = expenses != null && expenses.length() > 0
+                              ? expenses.optJSONObject(expenses.length() - 1) : null;
+                      SharedPreferences prefs = getContext().getSharedPreferences("zaal_widget", Context.MODE_PRIVATE);
+                      SharedPreferences.Editor edit = prefs.edit();
+                      if (latest == null) {
+                          edit.putString("amount", "۰")
+                               .putString("category", "هنوز هزینه‌ای ثبت نشده")
+                               .putString("description", "برای شروع، یک هزینه ثبت کنید")
+                               .putString("date", "");
+                      } else {
+                          long amount = latest.optLong("amount", 0L);
+                          String amountText = NumberFormat.getIntegerInstance(new Locale("fa", "IR")).format(amount);
+                          String category = latest.optString("category", "سایر");
+                          String title = latest.optString("title", "");
+                          String desc = latest.optString("desc", "");
+                          edit.putString("amount", amountText)
+                               .putString("category", category)
+                               .putString("description", desc.isEmpty() ? title : desc)
+                               .putString("date", latest.optString("date", ""));
+                      }
+                      edit.apply();
+                      ZaalFinanceWidgetProvider.refresh(getContext());
+                      call.resolve();
+                  } catch (Exception e) {
+                      call.reject("Could not update ZAAL FINANCE widget", e);
+                  }
+              }
+
+              @PluginMethod
+              public void consumeAction(PluginCall call) {
+                  JSObject result = new JSObject();
+                  Intent intent = getActivity() == null ? null : getActivity().getIntent();
+                  String action = intent == null ? null : intent.getAction();
+                  if (ZaalFinanceWidgetProvider.ACTION_ADD_EXPENSE.equals(action)) {
+                      intent.setAction(null);
+                      result.put("action", "add_expense");
+                  } else {
+                      result.put("action", "");
+                  }
+                  call.resolve(result);
+              }
+          }
+          '''.replace("PKG", pkg)
+          (java_root / "ZaalWidgetBridgePlugin.java").write_text(plugin, encoding="utf-8")
+
+          provider = r'''package PKG;
+
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.widget.RemoteViews;
+
+          public class ZaalFinanceWidgetProvider extends AppWidgetProvider {
+              public static final String ACTION_ADD_EXPENSE = "com.mzallaghi.reyexpenses.WIDGET_ADD_EXPENSE";
+
+              public static void refresh(Context context) {
+                  AppWidgetManager manager = AppWidgetManager.getInstance(context);
+                  ComponentName component = new ComponentName(context, ZaalFinanceWidgetProvider.class);
+                  int[] ids = manager.getAppWidgetIds(component);
+                  if (ids != null && ids.length > 0) new ZaalFinanceWidgetProvider().onUpdate(context, manager, ids);
+              }
+
+              @Override
+              public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+                  SharedPreferences prefs = context.getSharedPreferences("zaal_widget", Context.MODE_PRIVATE);
+                  for (int id : ids) {
+                      RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.zaal_finance_widget);
+                      String amount = prefs.getString("amount", "۰");
+                      String category = prefs.getString("category", "هنوز هزینه‌ای ثبت نشده");
+                      String description = prefs.getString("description", "برای شروع، یک هزینه ثبت کنید");
+                      String date = prefs.getString("date", "");
+                      views.setTextViewText(R.id.widget_amount, amount + " تومان");
+                      views.setTextViewText(R.id.widget_meta, category + "  ·  " + description + (date.isEmpty() ? "" : "  ·  " + date));
+                      Intent launch = new Intent(context, MainActivity.class);
+                      launch.setAction(ACTION_ADD_EXPENSE);
+                      launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                      PendingIntent pending = PendingIntent.getActivity(context, 7341, launch,
+                              PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                      views.setOnClickPendingIntent(R.id.widget_add, pending);
+                      views.setOnClickPendingIntent(R.id.widget_root, pending);
+                      manager.updateAppWidget(id, views);
+                  }
+              }
+          }
+          '''.replace("PKG", pkg)
+          (java_root / "ZaalFinanceWidgetProvider.java").write_text(provider, encoding="utf-8")
+
+          activity = main.read_text(encoding="utf-8")
+          if "registerPlugin(ZaalWidgetBridgePlugin.class)" not in activity:
+              activity = activity.replace("import com.getcapacitor.BridgeActivity;",
+                  "import com.getcapacitor.BridgeActivity;\\nimport android.content.Intent;\\nimport android.os.Bundle;")
+              activity = re.sub(
+                  r"public class MainActivity extends BridgeActivity\\s*\\{\\s*\\}",
+                  """public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(ZaalWidgetBridgePlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+
+              @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  if (ZaalFinanceWidgetProvider.ACTION_ADD_EXPENSE.equals(intent.getAction())) {
+                      getBridge().triggerJSEvent("zaalWidgetAddExpense", "window");
+                      intent.setAction(null);
+                  }
+              }
+          }""", activity, count=1)
+              if "registerPlugin(ZaalWidgetBridgePlugin.class)" not in activity:
+                  raise SystemExit("Could not safely register the ZAAL widget bridge in MainActivity")
+              main.write_text(activity, encoding="utf-8")
+
+          drawable = root / "res/drawable"
+          drawable.mkdir(parents=True, exist_ok=True)
+          (drawable / "zaal_widget_bg.xml").write_text(r'''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#FFFFFF"/>
+              <corners android:radius="18dp"/>
+              <stroke android:width="1dp" android:color="#E8EDF2"/>
+          </shape>''', encoding="utf-8")
+
+          layout = root / "res/layout"
+          layout.mkdir(parents=True, exist_ok=True)
+          (layout / "zaal_finance_widget.xml").write_text(r'''<?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/widget_root" android:layout_width="match_parent"
+              android:layout_height="match_parent" android:orientation="vertical"
+              android:padding="13dp" android:background="@drawable/zaal_widget_bg"
+              android:layoutDirection="rtl">
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                  android:orientation="horizontal" android:gravity="center_vertical">
+                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                      android:text="ZAAL FINANCE" android:textColor="#263D59"
+                      android:textStyle="bold" android:textSize="12sp"/>
+                  <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:gravity="end" android:text="پروژه شهرری"
+                      android:textColor="#8491A0" android:textSize="10sp"/>
+              </LinearLayout>
+              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+                  android:layout_weight="1" android:orientation="horizontal"
+                  android:gravity="center_vertical" android:layoutDirection="rtl">
+                  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:orientation="vertical">
+                      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                          android:text="آخرین هزینه ثبت‌شده" android:textColor="#8491A0" android:textSize="11sp"/>
+                      <TextView android:id="@+id/widget_amount" android:layout_width="wrap_content"
+                          android:layout_height="wrap_content" android:text="۰ تومان"
+                          android:textColor="#263D59" android:textStyle="bold" android:textSize="20sp"
+                          android:maxLines="1"/>
+                      <TextView android:id="@+id/widget_meta" android:layout_width="match_parent"
+                          android:layout_height="wrap_content" android:text="هنوز هزینه‌ای ثبت نشده"
+                          android:textColor="#8995A3" android:textSize="9sp" android:maxLines="1"
+                          android:ellipsize="end"/>
+                  </LinearLayout>
+                  <Button android:id="@+id/widget_add" android:layout_width="wrap_content"
+                      android:layout_height="42dp" android:minWidth="82dp" android:paddingLeft="10dp"
+                      android:paddingRight="10dp" android:text="+ ثبت هزینه"
+                      android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="11sp"
+                      android:backgroundTint="#52769B"/>
+              </LinearLayout>
+          </LinearLayout>''', encoding="utf-8")
+
+          xml = root / "res/xml"
+          xml.mkdir(parents=True, exist_ok=True)
+          (xml / "zaal_finance_widget_info.xml").write_text(r'''<?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="250dp" android:minHeight="112dp"
+              android:minResizeWidth="220dp" android:minResizeHeight="100dp"
+              android:updatePeriodMillis="0" android:initialLayout="@layout/zaal_finance_widget"
+              android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
+              android:description="@string/zaal_widget_description"/>''', encoding="utf-8")
+
+          strings = root / "res/values/zaal_widget_strings.xml"
+          strings.parent.mkdir(parents=True, exist_ok=True)
+          strings.write_text(r'''<?xml version="1.0" encoding="utf-8"?>
+          <resources><string name="zaal_widget_description">ویجت ثبت سریع هزینه‌های پروژه شهرری</string></resources>''', encoding="utf-8")
+
+          manifest = root / "AndroidManifest.xml"
+          m = manifest.read_text(encoding="utf-8")
+          if "ZaalFinanceWidgetProvider" not in m:
+              receiver = """
+              <receiver android:name=".ZaalFinanceWidgetProvider" android:exported="true" android:label="ZAAL FINANCE">
+                  <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                  <meta-data android:name="android.appwidget.provider" android:resource="@xml/zaal_finance_widget_info"/>
+              </receiver>
+          """
+              m = m.replace("</application>", receiver + "\n</application>")
+              manifest.write_text(m, encoding="utf-8")
+
+          # Add the JS plugin proxy to the WebView bundle and connect it to the
+          # existing app expense sheet without changing the approved web preview.
+          p = Path("www/index.html")
+          source = p.read_text(encoding="utf-8")
+          if "zaal-widget-bridge.bundle.js" not in source:
+              source = source.replace("</head>", '<script src="zaal-widget-bridge.bundle.js"></script>\\n</head>', 1)
+          start = source.find("function persist(){")
+          end = source.find("\\nfunction addOperation(", start)
+          if start < 0 or end < 0:
+              raise SystemExit("Could not locate the Android app persistence function for widget sync")
+          persist = source[start:end]
+          marker = "return !localError}"
+          if marker not in persist:
+              raise SystemExit("Unexpected Android persistence implementation; refusing to patch")
+          persist = persist.replace(marker,
+              "try{if(window.ZaalWidgetBridge)window.ZaalWidgetBridge.publishSnapshot({snapshotJson:serialized}).catch(e=>console.warn('Widget sync failed',e))}catch(e){console.warn('Widget sync failed',e)}return !localError}", 1)
+          source = source[:start] + persist + source[end:]
+
+          startup = "if(best&&best.key!=='rey-expenses-v1')persist()}initializeAppStorage();"
+          replacement = "persist()}window.addEventListener('zaalWidgetAddExpense',()=>openSheet());async function consumeWidgetAction(){try{const result=await window.ZaalWidgetBridge?.consumeAction();if(result&&result.action==='add_expense')openSheet()}catch(e){console.warn('Widget action unavailable',e)}}initializeAppStorage().then(()=>consumeWidgetAction());"
+          if startup not in source:
+              raise SystemExit("Could not locate Android app startup for widget action routing")
+          source = source.replace(startup, replacement, 1)
+          p.write_text(source, encoding="utf-8")
+          print("Native widget resources, bridge, app registration, and expense-sheet routing installed.")
+          PY
+          npx esbuild widget-bridge.js --bundle --format=iife --outfile=www/zaal-widget-bridge.bundle.js
+          npx cap copy android
+
       - name: Build debug APK
         working-directory: rey-expenses/android-wrapper
         run: |
