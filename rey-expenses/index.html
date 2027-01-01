@@ -48,18 +48,18 @@ input,select,textarea{background:#fff;border:1px solid #d8e1e9;box-shadow:inset 
   <p id="authIntro">برای مشاهده اطلاعات مالی پروژه وارد شوید.</p>
   <div id="authLogin">
    <label for="authUser">نام کاربری</label>
-   <select id="authUser"><option value="masood_zaal">حساب مدیر</option><option value="eli_zaal">حساب کاربر دوم</option><option value="nayere_zaal">حساب کاربر سوم</option></select>
+   <select id="authUser"><option value="masood_zaal">مسعود</option><option value="eli_zaal">نیره</option><option value="nayere_zaal">الهه</option></select>
    <label for="authPassword">رمز عبور</label>
-   <input id="authPassword" type="password" autocomplete="current-password" placeholder="رمز عبور">
+   <div class="auth-password-wrap"><input id="authPassword" type="password" autocomplete="current-password" placeholder="رمز عبور"><button class="auth-eye" id="authPasswordToggle" type="button" aria-label="نمایش رمز عبور" title="نمایش رمز عبور"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
    <div class="auth-error" id="authError" role="alert"></div>
    <button class="auth-primary" id="authLoginBtn">ورود</button>
    <button class="auth-link" id="authResetBtn" type="button">راه‌اندازی حساب‌ها روی این گوشی</button>
   </div>
   <div id="authSetup" hidden>
    <p class="auth-help">این مرحله را روی هر گوشی یک‌بار انجام دهید. برای اینکه هر حساب روی همه گوشی‌ها قابل ورود باشد، رمز هر حساب را در تمام گوشی‌ها یکسان تعریف کنید. رمزها روی این گوشی به‌صورت متن ساده ذخیره نمی‌شوند.</p>
-   <div class="auth-account"><b>حساب مدیر</b><input id="setupPass0" type="password" autocomplete="new-password" placeholder="رمز جدید مدیر (حداقل ۸ نویسه)"><input id="setupConfirm0" type="password" autocomplete="new-password" placeholder="تکرار رمز مدیر"></div>
-   <div class="auth-account"><b>حساب کاربر دوم</b><input id="setupPass1" type="password" autocomplete="new-password" placeholder="رمز جدید کاربر دوم"><input id="setupConfirm1" type="password" autocomplete="new-password" placeholder="تکرار رمز کاربر دوم"></div>
-   <div class="auth-account"><b>حساب کاربر سوم</b><input id="setupPass2" type="password" autocomplete="new-password" placeholder="رمز جدید کاربر سوم"><input id="setupConfirm2" type="password" autocomplete="new-password" placeholder="تکرار رمز کاربر سوم"></div>
+   <div class="auth-account"><b>مسعود</b><input id="setupPass0" type="password" autocomplete="new-password" placeholder="رمز جدید مسعود (حداقل ۸ نویسه)"><input id="setupConfirm0" type="password" autocomplete="new-password" placeholder="تکرار رمز مسعود"></div>
+   <div class="auth-account"><b>نیره</b><input id="setupPass1" type="password" autocomplete="new-password" placeholder="رمز جدید نیره"><input id="setupConfirm1" type="password" autocomplete="new-password" placeholder="تکرار رمز نیره"></div>
+   <div class="auth-account"><b>الهه</b><input id="setupPass2" type="password" autocomplete="new-password" placeholder="رمز جدید الهه"><input id="setupConfirm2" type="password" autocomplete="new-password" placeholder="تکرار رمز الهه"></div>
    <div class="auth-error" id="setupError" role="alert"></div>
    <button class="auth-primary" id="authSaveSetup">ذخیره حساب‌ها و ادامه</button>
    <button class="auth-link" id="authCancelSetup" type="button">بازگشت به ورود</button>
@@ -74,7 +74,7 @@ body.auth-locked>main,body.auth-locked>.fab,body.auth-locked>.overlay,body.auth-
 .auth-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#e4edf5;color:#426b91;font-weight:900;letter-spacing:1px;margin-bottom:19px}
 .auth-kicker{font-size:12px;color:#718398}.auth-card h1{font-size:23px;margin:8px 0}.auth-card p{font-size:13px;line-height:1.9;color:#687b8e;margin:0 0 18px}
 .auth-card label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}
-.auth-card input,.auth-card select{width:100%;padding:13px;border:1px solid #d8e1e9;border-radius:12px;background:#fff;font:14px Tahoma,Arial,sans-serif;color:#18283a}
+ .auth-card input,.auth-card select{width:100%;padding:13px;border:1px solid #d8e1e9;border-radius:12px;background:#fff;font:14px Tahoma,Arial,sans-serif;color:#18283a}\n.auth-password-wrap{position:relative;display:flex;align-items:center}\n.auth-password-wrap input{padding-left:48px}\n.auth-eye{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:#62788e;cursor:pointer}\n.auth-eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .auth-primary{width:100%;margin-top:17px;padding:14px;border:0;border-radius:12px;background:#426b91;color:white;font:700 14px Tahoma,Arial,sans-serif}
 .auth-link{display:block;margin:12px auto 0;border:0;background:transparent;color:#526f8a;font:13px Tahoma,Arial,sans-serif;padding:8px}
 .auth-error{min-height:20px;margin-top:8px;color:#b23d49;font-size:12px;line-height:1.7}
@@ -104,7 +104,7 @@ body.auth-locked>main,body.auth-locked>.fab,body.auth-locked>.overlay,body.auth-
 /* Offline account gate. Password verifiers are stored locally, never plaintext. */
 (()=>{
  const ACCOUNT_KEY='rey-local-account-verifiers-v1';
- const USERS=[{username:'masood_zaal',label:'حساب مدیر'},{username:'eli_zaal',label:'حساب کاربر دوم'},{username:'nayere_zaal',label:'حساب کاربر سوم'}];
+ const USERS=[{username:'masood_zaal',label:'مسعود'},{username:'eli_zaal',label:'نیره'},{username:'nayere_zaal',label:'الهه'}];
  const $id=id=>document.getElementById(id);
  const gate=$id('authGate'),login=$id('authLogin'),setup=$id('authSetup');
  const enc=new TextEncoder();
@@ -142,7 +142,7 @@ body.auth-locked>main,body.auth-locked>.fab,body.auth-locked>.overlay,body.auth-
   try{const actual=await verifier(password,fromB64(acc.salt));if(actual!==acc.hash){$id('authError').textContent='نام کاربری یا رمز عبور صحیح نیست.';return}unlock(username)}
   catch(e){$id('authError').textContent='بررسی رمز انجام نشد. دوباره تلاش کنید.'}
  }
- $id('authLoginBtn').addEventListener('click',doLogin);
+ $id('authLoginBtn').addEventListener('click',doLogin);\n $id('authPasswordToggle').addEventListener('click',()=>{const input=$id('authPassword'),button=$id('authPasswordToggle'),visible=input.type==='password';input.type=visible?'text':'password';button.setAttribute('aria-label',visible?'پنهان کردن رمز عبور':'نمایش رمز عبور');button.title=visible?'پنهان کردن رمز عبور':'نمایش رمز عبور';button.innerHTML=visible?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';});
  $id('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
  $id('authSaveSetup').addEventListener('click',setupAccounts);
  $id('authResetBtn').addEventListener('click',()=>{if(confirm('راه‌اندازی مجدد، حساب‌های ذخیره‌شده روی همین گوشی را جایگزین می‌کند. هزینه‌ها حذف نمی‌شوند. ادامه می‌دهید؟'))showSetup()});
