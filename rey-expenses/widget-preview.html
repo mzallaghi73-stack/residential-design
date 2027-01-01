@@ -27,6 +27,8 @@
 <select id="category"><option>خرید مصالح</option><option>دستمزد</option><option>حمل‌ونقل</option><option>شهرداری</option><option>سایر</option></select>
 <input id="title" placeholder="عنوان هزینه" required>
 <input id="value" inputmode="numeric" type="text" autocomplete="off" placeholder="مبلغ (تومان)" required>
+<div class="datewrap"><input id="expenseDate" placeholder="انتخاب تاریخ شمسی" readonly aria-label="انتخاب تاریخ شمسی"><button class="today" type="button" id="today">امروز</button></div>
+<input id="description" placeholder="توضیحات (اختیاری)" maxlength="180">
 <div class="actions"><button class="save" type="submit">ثبت در پیش‌نمایش</button><button class="cancel" type="button" id="cancel">انصراف</button></div>
 </form><div class="calendar" id="calendar" hidden></div></section>
 <p class="note">اطلاعات این صفحه نمونه است و در داده‌های اصلی اپ ذخیره نمی‌شود.</p>
