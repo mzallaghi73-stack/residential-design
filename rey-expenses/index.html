@@ -40,11 +40,11 @@ input,select,textarea{background:#fff;border:1px solid #d8e1e9;box-shadow:inset 
 .results-page{background:#edf1f5}
 .review-card{box-shadow:0 8px 26px rgba(25,42,60,.16)}
 
-/* Dashboard card surfaces: 50% background opacity; keep child text and charts fully opaque. */
-body:not(.auth-locked) main .glass{background:rgba(245,247,250,.5)}
-body:not(.auth-locked) main .cat{background:rgba(245,247,250,.5)}
-body:not(.auth-locked) main .cat.selected{background:rgba(234,241,247,.5)}
-body:not(.auth-locked) main .cat-add{background:rgba(245,247,250,.5)}
+/* Dashboard card surfaces: 75% background opacity with a subtle lower-left shadow; child content remains fully opaque. */
+body:not(.auth-locked) main .glass{background:rgba(245,247,250,.75);box-shadow:-2px 5px 12px rgba(35,53,72,.07)}
+body:not(.auth-locked) main .cat{background:rgba(245,247,250,.75);box-shadow:-2px 5px 10px rgba(35,53,72,.065)}
+body:not(.auth-locked) main .cat.selected{background:rgba(234,241,247,.75)}
+body:not(.auth-locked) main .cat-add{background:rgba(245,247,250,.75);box-shadow:-2px 5px 10px rgba(35,53,72,.05)}
 </style></head><body class="auth-locked intro-splash-active"><section id="zaalSplash" aria-label="ZAAL ARCHITECTURE">
  <div class="zaal-logo-wipe">
   <img class="zaal-logo-art" src="little%20logo.png" alt="ZAAL ARCHITECTURE">
