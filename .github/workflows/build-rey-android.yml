@@ -65,11 +65,15 @@ jobs:
           marker = "const previewNotifyTestMode="
           pos = source.find(marker)
           if pos >= 0:
-              tail = "if(previewNotifyTestMode)setupPreviewNotificationTest();"
-              tail_end = source.find(tail, pos)
-              if tail_end < 0:
-                  raise SystemExit("Could not safely remove the preview-only notification startup hook.")
-              source = source[:pos] + source[tail_end + len(tail):]
+              seed_call = "if(previewNotifyTestMode)seedPreviewPendingReviews();"
+              seed_end = source.find(seed_call, pos)
+              if seed_end < 0:
+                  raise SystemExit("Could not safely remove the preview-only notification seed hook.")
+              source = source[:pos] + source[seed_end + len(seed_call):]
+              setup_call = "if(previewNotifyTestMode)setupPreviewNotificationTest();"
+              if setup_call not in source:
+                  raise SystemExit("Could not safely remove the preview-only notification setup hook.")
+              source = source.replace(setup_call, "", 1)
           p.write_text(source, encoding="utf-8")
           if "آزمایش اعلان (فقط نسخه تست)" in source or "seedPreviewPendingReviews" in source:
               raise SystemExit("Preview-only notification test code remains in the Android app.")
