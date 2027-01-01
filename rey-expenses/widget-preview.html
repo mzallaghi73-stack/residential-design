@@ -9,7 +9,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
 .stage{width:min(100%,520px)}.hint{text-align:center;color:#8994a1;font-size:12px;margin:0 0 16px}
 .widget{background:var(--paper);border:1px solid #e9edf2;border-radius:19px;padding:15px 17px;box-shadow:0 8px 26px rgba(34,54,78,.055)}
-.top{display:flex;align-items:center;gap:10px}.logo{width:29px;height:29px;object-fit:contain}.brand{font-size:13px;font-weight:700;letter-spacing:.7px;color:#263d59}.project{margin-right:auto;font-size:11px;color:var(--muted);background:#f5f7f9;padding:6px 9px;border-radius:8px}
+.top{display:flex;align-items:center;gap:10px}.logo{display:block;width:29px;height:29px;flex:0 0 29px;object-fit:contain;object-position:center}.brand{font-size:13px;font-weight:700;letter-spacing:.7px;color:#263d59}.project{margin-right:auto;font-size:11px;color:var(--muted);background:#f5f7f9;padding:6px 9px;border-radius:8px}
 .main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}.amount-label{font-size:11px;color:var(--muted);margin-bottom:5px}.amount{font-size:clamp(20px,5.3vw,27px);font-weight:700;letter-spacing:-.7px;color:#263d59;white-space:nowrap;direction:ltr;text-align:right}.unit{font-size:11px;font-weight:400;color:#8995a3;margin-right:4px}
 .add{border:0;border-radius:11px;background:#52769b;color:#fff;font:600 12px Tahoma,sans-serif;padding:12px 14px;white-space:nowrap;cursor:pointer;transition:background .15s}.add:active{background:#3f6286}
 .foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:12px;padding-top:9px;color:#8995a3;font-size:10px}
@@ -20,8 +20,8 @@
 <p class="hint">پیش‌نمایش آزمایشی ویجت · اندازه کم‌ارتفاع</p>
 <section class="widget" aria-label="ZAAL FINANCE widget">
 <header class="top"><img class="logo" src="./little%20logo.png" alt="Little Logo"><span class="brand">ZAAL FINANCE</span><span class="project">پروژه شهرری</span></header>
-<div class="main"><div><div class="amount-label">مجموع هزینه‌های ثبت‌شده</div><div class="amount" id="total">۱۲,۸۵۰,۰۰۰,۰۰۰ <span class="unit">تومان</span></div></div><button class="add" id="toggle">+ ثبت هزینه</button></div>
-<div class="foot"><span id="last">آخرین ثبت: خرید مصالح</span><span>نمای کلی مالی</span></div>
+<div class="main"><div><div class="amount-label">آخرین هزینه ثبت‌شده</div><div class="amount" id="total" data-value="8500000">۸,۵۰۰,۰۰۰ <span class="unit">تومان</span></div></div><button class="add" id="toggle">+ ثبت هزینه</button></div>
+<div class="foot"><span id="last">خرید مصالح · هزینه آزمایشی</span></div>
 <form class="form" id="form">
 <input id="title" placeholder="عنوان هزینه" required>
 <div class="formrow"><input id="value" inputmode="numeric" type="number" min="1" placeholder="مبلغ (تومان)" required><select id="category"><option>خرید مصالح</option><option>دستمزد</option><option>حمل‌ونقل</option><option>شهرداری</option><option>سایر</option></select></div>
@@ -33,5 +33,5 @@
 const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('fa-IR').format(n);
 $('toggle').onclick=()=>{$('form').classList.toggle('open');if($('form').classList.contains('open'))$('title').focus()};
 $('cancel').onclick=()=>{$('form').classList.remove('open');$('form').reset()};
-$('form').onsubmit=e=>{e.preventDefault();const amount=Number($('value').value);if(!amount)return;const old=Number($('total').dataset.value||12850000000);$('total').dataset.value=old+amount;$('total').innerHTML=fmt(old+amount)+' <span class="unit">تومان</span>';$('last').textContent='آخرین ثبت: '+$('title').value+' · '+$('category').value;$('form').reset();$('form').classList.remove('open')};
+$('form').onsubmit=e=>{e.preventDefault();const amount=Number($('value').value);if(!amount)return;$('total').dataset.value=amount;$('total').innerHTML=fmt(amount)+' <span class="unit">تومان</span>';$('last').textContent=$('title').value+' · '+$('category').value;$('form').reset();$('form').classList.remove('open')};
 </script></body></html>
