@@ -37,6 +37,29 @@ window.ZaalBiometric = {
 
 
 window.ZaalNativeShare = {
+  async ensureExportRoot() {
+    await Filesystem.mkdir({
+      path: 'ZAAL FINANCE',
+      directory: Directory.Documents,
+      recursive: true
+    });
+    return true;
+  },
+  async saveTextFile({ path, text }) {
+    const safePath = String(path || '').replace(/\\\\/g, '/').replace(/^\\/+/, '');
+    if (!safePath.startsWith('ZAAL FINANCE/شهرری/')) {
+      throw new Error('مسیر ذخیره‌سازی بستهٔ خروجی معتبر نیست.');
+    }
+    const saved = await Filesystem.writeFile({
+      path: safePath,
+      data: String(text || ''),
+      directory: Directory.Documents,
+      encoding: Encoding.UTF8,
+      recursive: true
+    });
+    if (!saved || !saved.uri) throw new Error('ذخیرهٔ فایل در پوشهٔ اسناد ناموفق بود.');
+    return saved;
+  },
   async shareTextFile({ filename, text, title, message }) {
     const safeName = String(filename || 'ZAAL-FINANCE-export.json').replace(/[\\/:*?"<>|]/g, '-');
     const saved = await Filesystem.writeFile({
@@ -55,3 +78,8 @@ window.ZaalNativeShare = {
     });
   }
 };
+
+// Create the app's export root on first launch; mkdir is idempotent.
+window.ZaalNativeShare.ensureExportRoot().catch(error => {
+  console.error('Could not initialize ZAAL FINANCE export folder', error);
+});
