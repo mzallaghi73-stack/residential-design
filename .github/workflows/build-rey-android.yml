@@ -518,8 +518,19 @@ jobs:
                   heading.setGravity(Gravity.CENTER_VERTICAL); form.addView(heading);
                   form.addView(label("دسته‌بندی"));
                   category=new Spinner(this);
-                  ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,names);
-                  category.setAdapter(adapter); form.addView(category,new LinearLayout.LayoutParams(-1,dp(42)));
+                  ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_spinner_item,names) {
+                      @Override public View getView(int position, View convertView, ViewGroup parent) {
+                          TextView selected = (TextView) super.getView(position, convertView, parent);
+                          selected.setGravity(Gravity.CENTER);
+                          selected.setTextColor(ink);
+                          selected.setTextSize(14);
+                          return selected;
+                      }
+                  };
+                  adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                  category.setAdapter(adapter);
+                  category.setGravity(Gravity.CENTER);
+                  form.addView(category,new LinearLayout.LayoutParams(-1,dp(42)));
                   form.addView(label("عنوان هزینه")); title=field("عنوان هزینه",InputType.TYPE_CLASS_TEXT); form.addView(title);
                   form.addView(label("مبلغ (تومان)")); amount=field("مبلغ به تومان",InputType.TYPE_CLASS_NUMBER); form.addView(amount);
                   amount.addTextChangedListener(new TextWatcher(){boolean busy; public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){} public void afterTextChanged(Editable e){if(busy)return;busy=true;String raw=e.toString().replace(",","").replaceAll("[^0-9]","");String formatted;try{formatted=raw.isEmpty()?"":NumberFormat.getIntegerInstance(Locale.US).format(Long.parseLong(raw));}catch(Exception ex){formatted=raw;}amount.setText(formatted);amount.setSelection(formatted.length());busy=false;}});
@@ -569,6 +580,7 @@ jobs:
                   LinearLayout header = new LinearLayout(this);
                   header.setGravity(Gravity.CENTER_VERTICAL);
                   header.setOrientation(LinearLayout.HORIZONTAL);
+                  header.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
                   TextView previous = calendarNavButton("‹");
                   TextView monthTitle = new TextView(this);
                   monthTitle.setTextColor(ink);
