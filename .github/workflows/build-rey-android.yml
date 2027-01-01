@@ -437,7 +437,7 @@ jobs:
           import android.content.SharedPreferences;
           import android.graphics.Color;
           import android.graphics.Typeface;
-          import android.icu.util.PersianCalendar;
+          import android.icu.util.Calendar;
           import android.os.Bundle;
           import android.text.InputType;
           import android.text.Editable;
@@ -513,8 +513,8 @@ jobs:
                   amount.addTextChangedListener(new TextWatcher(){boolean busy; public void beforeTextChanged(CharSequence s,int st,int c,int a){} public void onTextChanged(CharSequence s,int st,int before,int count){} public void afterTextChanged(Editable e){if(busy)return;busy=true;String raw=e.toString().replace(",","").replaceAll("[^0-9]","");String formatted;try{formatted=raw.isEmpty()?"":NumberFormat.getIntegerInstance(Locale.US).format(Long.parseLong(raw));}catch(Exception ex){formatted=raw;}amount.setText(formatted);amount.setSelection(formatted.length());busy=false;}});
                   form.addView(label("تاریخ شمسی"));
                   date=field("۱۴۰۵/۰۱/۰۱",InputType.TYPE_CLASS_TEXT);
-                  PersianCalendar pc=new PersianCalendar();
-                  date.setText(String.format(Locale.US,"%04d/%02d/%02d",pc.get(PersianCalendar.YEAR),pc.get(PersianCalendar.MONTH)+1,pc.get(PersianCalendar.DAY_OF_MONTH)));
+                  Calendar pc=Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian"));
+                  date.setText(String.format(Locale.US,"%04d/%02d/%02d",pc.get(Calendar.YEAR),pc.get(Calendar.MONTH)+1,pc.get(Calendar.DAY_OF_MONTH)));
                   form.addView(date);
                   form.addView(label("توضیحات (اختیاری)")); desc=field("توضیحات",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES); form.addView(desc);
                   AlertDialog dialog=new AlertDialog.Builder(this).setView(form).setNegativeButton("انصراف",(d,w)->finish()).setPositiveButton("ثبت هزینه",null).create();
