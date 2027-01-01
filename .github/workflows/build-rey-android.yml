@@ -83,9 +83,25 @@ jobs:
           if count != 1:
               raise SystemExit("Could not safely patch the Android sync file importer.")
           source = patched
-          p.write_text(source, encoding="utf-8")
           if "async function importPackage(file)" not in source or "reader.readAsText(file,'UTF-8')" not in source:
               raise SystemExit("Android sync importer compatibility patch was not applied.")
+
+          # Android-only durable storage: keep a rolling WebView backup and a
+          # second copy in Android SharedPreferences via Capacitor Preferences.
+          old_persist = "function persist(){localStorage.setItem('rey-expenses-v1',JSON.stringify({categories,expenses}));localStorage.setItem(SYNC_KEY,JSON.stringify(syncMeta));saveNotificationSnapshot()}"
+          new_persist = """function persist(){const snapshot={version:1,savedAt:Date.now(),categories,expenses,syncMeta};const serialized=JSON.stringify(snapshot);let localError=null;try{localStorage.setItem('rey-expenses-v1-backup',serialized);localStorage.setItem('rey-expenses-v1',serialized);localStorage.setItem(SYNC_KEY,JSON.stringify(syncMeta))}catch(e){localError=e;console.error('Local data persistence failed',e)}saveNotificationSnapshot();if(window.ZaalStorage&&typeof window.ZaalStorage.set==='function'){window.ZaalStorage.set(serialized).catch(e=>{console.error('Native data persistence failed',e);toast('هشدار: ذخیره پشتیبان دستگاه انجام نشد؛ لطفاً دوباره تلاش کنید')})}else if(localError){toast('خطا در ذخیره اطلاعات؛ فضای ذخیره‌سازی دستگاه را بررسی کنید')}return !localError}"""
+          if old_persist not in source:
+              raise SystemExit("Could not safely locate the Android persistence function.")
+          source = source.replace(old_persist, new_persist, 1)
+
+          old_startup = "load();loadSync();seedLegacy();syncMeta.deferred=Array.isArray(syncMeta.deferred)?syncMeta.deferred:[];render();normalizeQueue();updateDeferredButton();"
+          new_startup = """async function initializeAppStorage(){let nativeSnapshot=null;try{if(window.ZaalStorage&&typeof window.ZaalStorage.get==='function'){const raw=await window.ZaalStorage.get();if(raw)nativeSnapshot=JSON.parse(raw)}}catch(e){console.error('Native storage read failed',e)}const valid=x=>!!(x&&Array.isArray(x.categories)&&Array.isArray(x.expenses));const candidates=[];for(const key of ['rey-expenses-v1','rey-expenses-v1-backup']){try{const value=JSON.parse(localStorage.getItem(key)||'null');if(valid(value))candidates.push({key,value,savedAt:Number(value.savedAt)||0})}catch(e){console.warn('Stored local snapshot is invalid',key,e)}}if(valid(nativeSnapshot))candidates.push({key:'native',value:nativeSnapshot,savedAt:Number(nativeSnapshot.savedAt)||0});candidates.sort((a,b)=>b.savedAt-a.savedAt);const best=candidates[0];if(best){const value={version:1,savedAt:best.savedAt||Date.now(),categories:best.value.categories,expenses:best.value.expenses,syncMeta:best.value.syncMeta};try{localStorage.setItem('rey-expenses-v1',JSON.stringify(value));localStorage.setItem('rey-expenses-v1-backup',JSON.stringify(value));if(value.syncMeta&&Array.isArray(value.syncMeta.ops)){const current=JSON.parse(localStorage.getItem(SYNC_KEY)||'null');if(!current||!Array.isArray(current.ops)||current.ops.length<value.syncMeta.ops.length)localStorage.setItem(SYNC_KEY,JSON.stringify(value.syncMeta))}}catch(e){console.error('Could not restore local snapshot',e)}}load();loadSync();seedLegacy();syncMeta.deferred=Array.isArray(syncMeta.deferred)?syncMeta.deferred:[];render();normalizeQueue();updateDeferredButton();if(best&&best.key!=='rey-expenses-v1')persist()}initializeAppStorage();"""
+          if old_startup not in source:
+              raise SystemExit("Could not safely locate Android app startup.")
+          source = source.replace(old_startup, new_startup, 1)
+          p.write_text(source, encoding="utf-8")
+          if "initializeAppStorage()" not in source or "rey-expenses-v1-backup" not in source or "window.ZaalStorage.set(serialized)" not in source:
+              raise SystemExit("Android durable-storage patch verification failed.")
           PY
           npm install --no-audit --no-fund
           npx cap add android
