@@ -90,6 +90,52 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
+          npx esbuild biometric-entry.js --bundle --format=iife --outfile=www/zaal-biometric.bundle.js
+
+      - name: Add Android-only biometric login and reliable launcher icon
+        working-directory: rey-expenses/android-wrapper
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("www/index.html")
+          s = p.read_text(encoding="utf-8")
+          if "id=\"authBiometricBtn\"" not in s:
+              needle = '<button class="auth-primary" id="authLoginBtn">ورود</button>'
+              if needle not in s: raise SystemExit("Login button marker not found")
+              s = s.replace(needle, needle + '\\n   <button class="auth-primary" id="authBiometricBtn" type="button" hidden>ورود با اثر انگشت یا چهره</button>\\n   <button class="auth-link" id="authBiometricOffBtn" type="button" hidden>غیرفعال‌سازی ورود بیومتریک</button>', 1)
+          if "zaal-biometric.bundle.js" not in s:
+              s = s.replace("</head>", '<script src="zaal-biometric.bundle.js"></script>\\n</head>', 1)
+          anchor = " $id('authLoginBtn').addEventListener('click',doLogin);"
+          biometric = """
+          function biometricUsers(){try{const a=JSON.parse(localStorage.getItem('zaal-bio-users')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+          async function refreshBiometricButtons(){const user=$id('authUser').value,enabled=biometricUsers().includes(user);let available=false;try{available=!!(window.ZaalBiometric&& (await window.ZaalBiometric.check()).isAvailable)}catch(e){}$id('authBiometricBtn').hidden=!(enabled&&available);$id('authBiometricOffBtn').hidden=!enabled}
+          async function offerBiometricEnable(username){try{if(!window.ZaalBiometric)return;const info=await window.ZaalBiometric.check();if(!info.isAvailable||biometricUsers().includes(username))return;if(!confirm('ورود با اثر انگشت یا تشخیص چهره برای این حساب فعال شود؟ رمز عبور همیشه برای ورود باقی می‌ماند.'))return;await window.ZaalBiometric.authenticate();const users=biometricUsers();if(!users.includes(username))users.push(username);localStorage.setItem('zaal-bio-users',JSON.stringify(users));$id('authUser').value=username;refreshBiometricButtons()}catch(e){console.warn('Biometric enrollment was not completed',e);alert('فعال‌سازی ورود بیومتریک انجام نشد. همچنان می‌توانید با رمز عبور وارد شوید.')}} 
+          async function loginWithBiometric(){const username=$id('authUser').value;if(!biometricUsers().includes(username))return;try{await window.ZaalBiometric.authenticate();unlock(username)}catch(e){console.warn('Biometric login cancelled or failed',e);$id('authError').textContent='ورود بیومتریک انجام نشد؛ می‌توانید با رمز عبور وارد شوید.'}}
+          $id('authBiometricBtn').addEventListener('click',loginWithBiometric);
+          $id('authBiometricOffBtn').addEventListener('click',()=>{const user=$id('authUser').value;localStorage.setItem('zaal-bio-users',JSON.stringify(biometricUsers().filter(x=>x!==user)));refreshBiometricButtons()});
+          $id('authUser').addEventListener('change',refreshBiometricButtons);
+          refreshBiometricButtons();
+          """
+          if anchor not in s: raise SystemExit("Authentication event marker not found")
+          s=s.replace(anchor, biometric + "\\n" + anchor, 1)
+          old = "if(actual!==acc.hash){$id('authError').textContent='نام کاربری یا رمز عبور صحیح نیست.';return}unlock(username)"
+          new = "if(actual!==acc.hash){$id('authError').textContent='نام کاربری یا رمز عبور صحیح نیست.';return}unlock(username);setTimeout(()=>offerBiometricEnable(username),350)"
+          if old not in s: raise SystemExit("Password login success marker not found")
+          s=s.replace(old,new,1)
+          p.write_text(s,encoding="utf-8")
+          if 'id="authBiometricBtn"' not in s or 'offerBiometricEnable(username)' not in s or 'zaal-biometric.bundle.js' not in s:
+              raise SystemExit("Android biometric UI patch verification failed")
+          # Use a unique resource name and explicitly point the launcher manifest at it.
+          manifest=Path("android/app/src/main/AndroidManifest.xml")
+          m=manifest.read_text(encoding="utf-8")
+          m=re.sub(r'android:icon="@[^"]+"', 'android:icon="@mipmap/ic_zaal_finance"', m, count=1)
+          m=re.sub(r'android:roundIcon="@[^"]+"', 'android:roundIcon="@mipmap/ic_zaal_finance_round"', m, count=1)
+          if 'android:icon="@mipmap/ic_zaal_finance"' not in m:
+              raise SystemExit("Could not set the custom ZAAL FINANCE launcher icon in AndroidManifest.xml")
+          manifest.write_text(m,encoding="utf-8")
+          print("Android-only biometric login and explicit launcher icon references installed.")
+          PY
 
       - name: Generate ZAAL FINANCE launcher icon
         working-directory: rey-expenses/android-wrapper
