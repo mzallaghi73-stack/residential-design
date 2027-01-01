@@ -590,15 +590,9 @@ jobs:
               <solid android:color="#52769B"/>
               <corners android:radius="11dp"/>
           </shape>''', encoding="utf-8")
-          # Embed the same Vazirmatn family used by the web preview for amount and metadata.
-          import urllib.request
-          font_dir = root / "res/font"
-          font_dir.mkdir(parents=True, exist_ok=True)
-          font_url = "https://raw.githubusercontent.com/google/fonts/main/ofl/vazirmatn/Vazirmatn%5Bwght%5D.ttf"
-          font_path = font_dir / "vazirmatn.ttf"
-          urllib.request.urlretrieve(font_url, font_path)
-          if not font_path.exists() or font_path.stat().st_size < 10000:
-              raise SystemExit("Could not install the Vazirmatn font used by the web widget preview.")
+          # Stable base pass: use Android system fonts; restore the custom font after renderer validation.
+
+
 
           layout = root / "res/layout"
           layout.mkdir(parents=True, exist_ok=True)
@@ -617,7 +611,7 @@ jobs:
                       android:text="ZAAL FINANCE" android:textColor="#263D59"
                       android:textStyle="bold" android:textSize="13sp"
                       android:letterSpacing="0.05" android:includeFontPadding="false"/>
-                  <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+                  <TextView android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:text=""/>
                   <TextView android:layout_width="120dp" android:layout_height="wrap_content"
                       android:gravity="center" android:translationX="-18dp"
                       android:text="پروژه شهرری" android:textColor="#8491A0"
@@ -634,17 +628,17 @@ jobs:
                       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                           android:text="آخرین هزینه ثبت‌شده" android:textColor="#8491A0"
                           android:textSize="13sp" android:includeFontPadding="false"
-                          android:fontFamily="@font/vazirmatn"/>
+                         />
                       <TextView android:id="@+id/widget_amount" android:layout_width="wrap_content"
                           android:layout_height="wrap_content" android:text="۰"
                           android:textColor="#263D59" android:textStyle="bold"
                           android:textSize="24sp" android:maxLines="1"
-                          android:includeFontPadding="false" android:fontFamily="@font/vazirmatn"/>
+                          android:includeFontPadding="false"/>
                       <TextView android:id="@+id/widget_meta" android:layout_width="match_parent"
                           android:layout_height="wrap_content" android:text="خرید مصالح · سیمان و ماسه · ۱۴۰۵/۱۰/۱۱"
                           android:textColor="#8995A3" android:textSize="12sp"
                           android:maxLines="1" android:ellipsize="end"
-                          android:includeFontPadding="false" android:fontFamily="@font/vazirmatn"/>
+                          android:includeFontPadding="false"/>
                   </LinearLayout>
                   <FrameLayout android:layout_width="120dp" android:layout_height="wrap_content"
                       android:translationX="-18dp">
