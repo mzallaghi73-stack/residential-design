@@ -26,7 +26,7 @@
 <form class="form" id="form">
 <select id="category"><option>خرید مصالح</option><option>دستمزد</option><option>حمل‌ونقل</option><option>شهرداری</option><option>سایر</option></select>
 <input id="title" placeholder="عنوان هزینه" required>
-<input id="value" inputmode="numeric" type="number" min="1" placeholder="مبلغ (تومان)" required>
+<input id="value" inputmode="numeric" type="text" autocomplete="off" placeholder="مبلغ (تومان)" required>
 <div class="actions"><button class="save" type="submit">ثبت در پیش‌نمایش</button><button class="cancel" type="button" id="cancel">انصراف</button></div>
 </form></section>
 <p class="note">اطلاعات این صفحه نمونه است و در داده‌های اصلی اپ ذخیره نمی‌شود.</p>
@@ -34,6 +34,7 @@
 <script>
 const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('fa-IR').format(n);
 $('toggle').onclick=()=>{$('form').classList.toggle('open');if($('form').classList.contains('open'))$('title').focus()};
+$('value').addEventListener('input',e=>{const raw=e.target.value.replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^0-9]/g,'');e.target.value=raw.replace(/\B(?=(\d{3})+(?!\d))/g,',')});
 $('cancel').onclick=()=>{$('form').classList.remove('open');$('form').reset()};
-$('form').onsubmit=e=>{e.preventDefault();const amount=Number($('value').value);if(!amount)return;$('total').dataset.value=amount;$('total').innerHTML=fmt(amount)+' <span class="unit">تومان</span>';$('latestCategory').textContent=$('category').value;$('latestDescription').textContent=$('description').value||$('title').value;$('latestDate').textContent=$('expenseDate').value?new Date($('expenseDate').value+'T12:00:00').toLocaleDateString('fa-IR'):new Date().toLocaleDateString('fa-IR');$('form').reset();$('form').classList.remove('open')};
+$('form').onsubmit=e=>{e.preventDefault();const amount=Number($('value').value.replace(/,/g,''));if(!amount)return;$('total').dataset.value=amount;$('total').innerHTML=fmt(amount)+' <span class="unit">تومان</span>';$('latestCategory').textContent=$('category').value;$('latestDescription').textContent=$('description').value||$('title').value;$('latestDate').textContent=$('expenseDate').value?new Date($('expenseDate').value+'T12:00:00').toLocaleDateString('fa-IR'):new Date().toLocaleDateString('fa-IR');$('form').reset();$('form').classList.remove('open')};
 </script></body></html>
