@@ -188,8 +188,7 @@ body.intro-login-ready #authGate{opacity:1;visibility:visible;pointer-events:aut
  const revealMs=reduce?0:900,holdMs=1500,exitMs=reduce?0:800;
  window.setTimeout(()=>{
   splash.classList.add('leaving');
-  document.body.classList.add('intro-login-ready');
-  window.setTimeout(()=>{splash.remove();document.body.classList.remove('intro-splash-active')},exitMs);
+  window.setTimeout(()=>{splash.remove();document.body.classList.remove('intro-splash-active');document.body.classList.add('intro-login-ready')},exitMs);
  },revealMs+holdMs);
 })();
 
