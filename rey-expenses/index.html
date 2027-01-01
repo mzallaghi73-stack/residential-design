@@ -283,7 +283,22 @@ async function exportExcelReport(){
  try{
   const blob=buildExpenseWorkbook(),stamp=new Date(),date=today().replace(/\//g,'-'),time=[stamp.getHours(),stamp.getMinutes(),stamp.getSeconds()].map(x=>String(x).padStart(2,'0')).join('-'),name='گزارش-هزینه‌های-شهرری-'+date+'-'+time+'.xlsx';
   if(typeof window.showDirectoryPicker==='function'){
-   try{const root=await window.showDirectoryPicker({mode:'readwrite'});const folder=await root.getDirectoryHandle('گزارشات',{create:true});const handle=await folder.getFileHandle(name,{create:true});const writable=await handle.createWritable();await writable.write(blob);await writable.close();toast('گزارش اکسل در پوشه گزارشات ذخیره شد');return}catch(err){if(err&&err.name==='AbortError'){toast('ذخیره گزارش لغو شد');return}throw err}
+   try{
+    const root=await window.showDirectoryPicker({mode:'readwrite'});
+    const folder=await root.getDirectoryHandle('گزارشات',{create:true});
+    const handle=await folder.getFileHandle(name,{create:true});
+    const writable=await handle.createWritable();
+    await writable.write(blob);
+    await writable.close();
+    toast('گزارش اکسل در پوشه گزارشات ذخیره شد');
+    return;
+   }catch(err){
+    if(err&&err.name==='AbortError'){toast('ذخیره گزارش لغو شد');return}
+    console.warn('Direct folder save failed; using browser download instead',err);
+    downloadExportBlob(blob,name);
+    toast('ذخیره مستقیم ممکن نشد؛ دانلود فایل اکسل آغاز شد');
+    return;
+   }
   }
   downloadExportBlob(blob,name);toast('دانلود گزارش اکسل آغاز شد');
  }catch(err){console.error('Excel report export failed',err);alert('ساخت گزارش اکسل انجام نشد. دوباره تلاش کنید.')}
