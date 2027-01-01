@@ -252,36 +252,50 @@ function exportCode(){const bytes=new Uint8Array(4);crypto.getRandomValues(bytes
 function downloadExportBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)}
 async function exportPackage(){
  if(blockSyncIfPending())return;
- const pickerPromise=typeof window.showDirectoryPicker==='function'?window.showDirectoryPicker({mode:'readwrite'}):null;
  const created=new Date(),dateLabel=today(),code=exportCode();
  currentExportName='ZAAL-FINANCE-شهرری-'+dateLabel.replace(/\\//g,'-')+'-'+code+'.json';
  currentExportPayload={format:'rey-expense-sync',version:1,createdAt:created.toISOString(),sourceDeviceId:deviceId,operations:syncMeta.ops};
  const json=JSON.stringify(currentExportPayload,null,2),blob=new Blob([json],{type:'application/json'});
  currentExportFile=new File([blob],currentExportName,{type:'application/json'});
  $('exportPackageFileName').textContent=currentExportName;
- $('exportPackageStatus').textContent='در حال ذخیره فایل…';
- $('exportShare').disabled=true;
+ $('exportPackageStatus').textContent='در حال آماده‌سازی فایل…';
+ $('exportShare').disabled=false;
+ $('syncStatus').textContent='در حال آماده‌سازی بستهٔ خروجی…';
  showSheet('exportPackageSheet');
  try{
-  if(pickerPromise){
-   const root=await pickerPromise;
+  if(typeof window.showDirectoryPicker==='function'){
+   $('exportPackageStatus').textContent='لطفاً پوشهٔ مقصد را انتخاب و دسترسی نوشتن را تأیید کنید…';
+   $('syncStatus').textContent='منتظر انتخاب پوشه برای ذخیرهٔ بستهٔ خروجی…';
+   const root=await window.showDirectoryPicker({mode:'readwrite'});
+   $('exportPackageStatus').textContent='پوشه انتخاب شد؛ در حال ذخیره فایل…';
+   $('syncStatus').textContent='پوشه انتخاب شد؛ در حال نوشتن فایل خروجی…';
    const appFolder=await root.getDirectoryHandle('ZAAL FINANCE',{create:true});
    const projectFolder=await appFolder.getDirectoryHandle('شهرری',{create:true});
    const dateFolder=await projectFolder.getDirectoryHandle(dateLabel.replace(/\\//g,'-'),{create:true});
    const handle=await dateFolder.getFileHandle(currentExportName,{create:true});
-   const writable=await handle.createWritable();await writable.write(blob);await writable.close();
+   const writable=await handle.createWritable();
+   await writable.write(blob);
+   await writable.close();
    $('exportPackageStatus').textContent='فایل با موفقیت در پوشهٔ ZAAL FINANCE / شهرری / '+dateLabel+' ذخیره شد.';
+   $('syncStatus').textContent='فایل خروجی با موفقیت ذخیره شد: '+currentExportName;
    toast('فایل در پوشه ذخیره شد');
   }else{
    downloadExportBlob(blob,currentExportName);
-   $('exportPackageStatus').textContent='دانلود فایل آغاز شد. محل ذخیره را مرورگر تعیین می‌کند؛ ذخیره در پوشهٔ اختصاصی برنامه فقط در نسخهٔ اندروید انجام می‌شود.';
+   $('exportPackageStatus').textContent='دانلود فایل آغاز شد. مرورگر محل ذخیره را تعیین می‌کند.';
+   $('syncStatus').textContent='دانلود بستهٔ خروجی آغاز شد: '+currentExportName;
    toast('دانلود فایل آغاز شد');
   }
-  $('exportShare').disabled=false;
-  $('syncStatus').textContent='فایل خروجی شامل '+money(currentExportPayload.operations.length)+' عملیات است.';
  }catch(e){
-  if(e&&e.name==='AbortError')$('exportPackageStatus').textContent='انتخاب پوشه لغو شد. این پنجره را ببند و دوباره «خروجی بستهٔ تغییرات» را بزن تا ذخیره را تکرار کنی.';
-  else $('exportPackageStatus').textContent='ذخیره فایل ناموفق بود: '+(e&&e.message?e.message:'خطای نامشخص');
+  if(e&&e.name==='AbortError'){
+   $('exportPackageStatus').textContent='انتخاب پوشه لغو شد؛ فایلی ذخیره نشد.';
+   $('syncStatus').textContent='انتخاب پوشه لغو شد؛ برای ذخیره دوباره خروجی را بزنید.';
+  }else{
+   const reason=e&&e.message?e.message:'خطای نامشخص';
+   $('exportPackageStatus').textContent='ذخیره در پوشه انتخاب‌شده ناموفق بود. دانلود جایگزین آغاز شد.';
+   $('syncStatus').textContent='ذخیره در پوشه انتخاب‌شده ناموفق بود ('+reason+'). دانلود جایگزین آغاز شد: '+currentExportName;
+   downloadExportBlob(blob,currentExportName);
+   toast('ذخیره در پوشه ناموفق بود؛ دانلود آغاز شد');
+  }
  }
 }
 async function shareExportPackage(){
