@@ -408,10 +408,10 @@ jobs:
 
           activity = main.read_text(encoding="utf-8")
           if "registerPlugin(ZaalWidgetBridgePlugin.class)" not in activity:
-              activity = activity.replace("import com.getcapacitor.BridgeActivity;",
-                  "import com.getcapacitor.BridgeActivity;\\nimport android.content.Intent;\\nimport android.os.Bundle;")
+                  "import com.getcapacitor.BridgeActivity;\nimport android.content.Intent;\nimport android.os.Bundle;")
+                  "import com.getcapacitor.BridgeActivity;\nimport android.content.Intent;\nimport android.os.Bundle;")
               activity = re.sub(
-                  r"public class MainActivity extends BridgeActivity\\s*\\{\\s*\\}",
+                  r"public class MainActivity extends BridgeActivity\s*\{\s*\}",
                   """public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
@@ -515,9 +515,9 @@ jobs:
           p = Path("www/index.html")
           source = p.read_text(encoding="utf-8")
           if "zaal-widget-bridge.bundle.js" not in source:
-              source = source.replace("</head>", '<script src="zaal-widget-bridge.bundle.js"></script>\\n</head>', 1)
+              source = source.replace("</head>", '<script src="zaal-widget-bridge.bundle.js"></script>\n</head>', 1)
           start = source.find("function persist(){")
-          end = source.find("\\nfunction addOperation(", start)
+          end = source.find("\nfunction addOperation(", start)
           if start < 0 or end < 0:
               raise SystemExit("Could not locate the Android app persistence function for widget sync")
           persist = source[start:end]
