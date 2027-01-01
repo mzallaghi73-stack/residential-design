@@ -94,7 +94,7 @@ body.auth-locked>main,body.auth-locked>.fab,body.auth-locked>.overlay,body.auth-
 .auth-account input+input{margin-top:8px}
 </style><style> 
 /* ZAAL ARCHITECTURE opening sequence */
-#zaalSplash{position:fixed;z-index:1;inset:0;display:grid;place-items:center;overflow:hidden;background:transparent;opacity:1;pointer-events:none}
+#zaalSplash{position:fixed;z-index:1;inset:0;display:grid;place-items:center;overflow:hidden;background:transparent;opacity:1;pointer-events:none;height:100vh;height:100dvh;transform:translateZ(0);will-change:top,height}
 #zaalSplash[hidden]{display:none}
 .zaal-logo-wipe{display:block;width:min(86vw,590px);max-height:82vh;background:transparent;opacity:0;animation:zaalFadeIn .8s ease .1s forwards}
 .zaal-logo-art{display:block;width:100%;height:auto;max-height:82vh;object-fit:contain;filter:drop-shadow(0 0 0 rgba(0,0,0,0));animation:zaalShadow 1.1s ease 1s forwards}
@@ -186,6 +186,19 @@ body:not(.auth-locked) #zaalSplash.watermark{visibility:visible}
 (()=>{
  const splash=document.getElementById('zaalSplash');
  if(!splash)return;
+ // Keep the watermark centered in Android's visible viewport while browser chrome changes.
+ const viewport=window.visualViewport;
+ if(viewport){
+  const syncSplashViewport=()=>{
+   splash.style.top=viewport.offsetTop+'px';
+   splash.style.height=viewport.height+'px';
+   splash.style.bottom='auto';
+  };
+  syncSplashViewport();
+  viewport.addEventListener('resize',syncSplashViewport,{passive:true});
+  viewport.addEventListener('scroll',syncSplashViewport,{passive:true});
+  window.addEventListener('resize',syncSplashViewport,{passive:true});
+ }
  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const revealMs=reduce?0:900,holdMs=1500,fadeMs=reduce?0:800;
  window.setTimeout(()=>{
