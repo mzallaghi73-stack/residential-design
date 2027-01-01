@@ -1,0 +1,157 @@
+{
+  "format": "rey-expense-sync",
+  "version": 1,
+  "createdAt": "2027-01-01T03:43:54.352Z",
+  "sourceDeviceId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9",
+  "operations": [
+    {
+      "opId": "legacy:3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9:1798731696859",
+      "deviceId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9",
+      "ts": 1798739874334,
+      "type": "expense.upsert",
+      "record": {
+        "id": "1798731696859",
+        "category": "طراحی",
+        "title": "دفتر فنی",
+        "amount": 140000000,
+        "date": "1405/10/10",
+        "desc": ""
+      }
+    },
+    {
+      "opId": "legacy:3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9:1798732881021",
+      "deviceId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9",
+      "ts": 1798739874334,
+      "type": "expense.upsert",
+      "record": {
+        "id": "1798732881021",
+        "category": "خرید مصالح",
+        "title": "سیمان",
+        "amount": 250000000,
+        "date": "1405/10/10",
+        "desc": ""
+      }
+    },
+    {
+      "opId": "legacy:3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9:1798739381505",
+      "deviceId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9",
+      "ts": 1798739874334,
+      "type": "expense.upsert",
+      "record": {
+        "id": "1798739381505",
+        "category": "اجرا",
+        "title": "سیمان",
+        "amount": 170000000,
+        "date": "1405/08/13",
+        "desc": ""
+      }
+    },
+    {
+      "opId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9:50021ce3-6a72-4d87-af76-327ac25dff8a",
+      "deviceId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9",
+      "ts": 1798740292451,
+      "type": "expense.upsert",
+      "record": {
+        "id": "1798740292451",
+        "category": "پیمانکار",
+        "title": "کناف",
+        "amount": 25000000,
+        "date": "1405/08/12",
+        "desc": ""
+      }
+    },
+    {
+      "opId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9:63e861d6-bbad-4920-bbcb-4d6ced128662",
+      "deviceId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9",
+      "ts": 1798740811183,
+      "type": "expense.upsert",
+      "record": {
+        "id": "1798740811183",
+        "category": "شهرداری",
+        "title": "جواز",
+        "amount": 180000000,
+        "date": "1405/10/17",
+        "desc": ""
+      }
+    },
+    {
+      "opId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9:ddd5cf26-0dc1-4a55-91bc-36d2941a03dd",
+      "deviceId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9",
+      "ts": 1798741108432,
+      "type": "expense.upsert",
+      "record": {
+        "id": "1798741108432",
+        "category": "خرید مصالح",
+        "title": "سازه",
+        "amount": 57000000,
+        "date": "1405/10/10",
+        "desc": ""
+      }
+    },
+    {
+      "opId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9:fbb6a938-d40c-400c-9c70-96d231eacf12",
+      "deviceId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9",
+      "ts": 1798743446298,
+      "type": "expense.upsert",
+      "record": {
+        "id": "1798743446298",
+        "category": "شهرداری",
+        "title": "جوا",
+        "amount": 22000000,
+        "date": "1405/10/10",
+        "desc": ""
+      }
+    },
+    {
+      "opId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9:4e2f5cfb-243d-4a4f-a4b1-32fe1b5f597a",
+      "deviceId": "3254b1c5-d5fa-48c4-a11d-6d1b165b2bd9",
+      "ts": 1798743577906,
+      "type": "expense.delete",
+      "record": {
+        "id": "1798743446298"
+      }
+    },
+    {
+      "opId": "04270167-94fd-4539-8ba5-d6a062fa74ed:d994048b-e150-4b87-ad8a-e8bab1d075a1",
+      "deviceId": "04270167-94fd-4539-8ba5-d6a062fa74ed",
+      "ts": 1798744056679,
+      "type": "expense.upsert",
+      "record": {
+        "id": "1798744056679",
+        "category": "طراحی",
+        "title": "دفتر فنی پارکینگ",
+        "amount": 10000000,
+        "date": "1405/10/10",
+        "desc": ""
+      }
+    },
+    {
+      "opId": "preview-test:preview-pending-002",
+      "deviceId": "preview-test-device",
+      "ts": 1798757307513,
+      "type": "expense.upsert",
+      "record": {
+        "id": "preview-pending-002",
+        "category": "خرید مصالح",
+        "title": "هزینه آزمایشی خرید مصالح",
+        "amount": 8500000,
+        "date": "1405/10/11",
+        "desc": "مورد آزمایشی برای بررسی اعلان"
+      }
+    },
+    {
+      "opId": "preview-test:preview-pending-001",
+      "deviceId": "preview-test-device",
+      "ts": 1798757307513,
+      "type": "expense.upsert",
+      "record": {
+        "id": "preview-pending-001",
+        "category": "شهرداری",
+        "title": "هزینه آزمایشی جواز",
+        "amount": 22000000,
+        "date": "1405/10/11",
+        "desc": "مورد آزمایشی برای بررسی اعلان"
+      }
+    }
+  ]
+}
