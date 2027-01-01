@@ -42,7 +42,7 @@ input,select,textarea{background:#fff;border:1px solid #d8e1e9;box-shadow:inset 
 
 </style></head><body class="auth-locked intro-splash-active"><section id="zaalSplash" aria-label="ZAAL ARCHITECTURE">
  <div class="zaal-logo-wipe">
-  <img class="zaal-logo-art" src="zaal-logo.png" alt="ZAAL ARCHITECTURE">
+  <img class="zaal-logo-art" src="zaal-logo-transparent.png%20" alt="ZAAL ARCHITECTURE">
  </div>
 </section>
 <section id="authGate" dir="rtl" aria-live="polite">
@@ -95,7 +95,7 @@ body.auth-locked>main,body.auth-locked>.fab,body.auth-locked>.overlay,body.auth-
 /* ZAAL ARCHITECTURE opening sequence */
 #zaalSplash{position:fixed;z-index:100001;inset:0;display:grid;place-items:center;overflow:hidden;background:#fff;opacity:1;pointer-events:auto}
 #zaalSplash[hidden]{display:none}
-.zaal-logo-wipe{display:block;width:min(86vw,590px);max-height:82vh;opacity:0;animation:zaalFadeIn .8s ease .1s forwards}
+.zaal-logo-wipe{display:block;width:min(86vw,590px);max-height:82vh;background:#fff;opacity:0;animation:zaalFadeIn .8s ease .1s forwards}
 .zaal-logo-art{display:block;width:100%;height:auto;max-height:82vh;object-fit:contain}
 #authGate{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .85s ease,visibility .85s ease}
 body.intro-login-ready #authGate{opacity:1;visibility:visible;pointer-events:auto}
