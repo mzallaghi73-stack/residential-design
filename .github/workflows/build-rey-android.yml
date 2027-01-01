@@ -577,9 +577,28 @@ jobs:
           (drawable / "zaal_widget_bg.xml").write_text(r'''<?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#FFFFFF"/>
-              <corners android:radius="18dp"/>
-              <stroke android:width="1dp" android:color="#E8EDF2"/>
+              <corners android:radius="19dp"/>
+              <stroke android:width="1dp" android:color="#E9EDF2"/>
           </shape>''', encoding="utf-8")
+          (drawable / "zaal_widget_project.xml").write_text(r'''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#F5F7F9"/>
+              <corners android:radius="8dp"/>
+          </shape>''', encoding="utf-8")
+          (drawable / "zaal_widget_add.xml").write_text(r'''<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#52769B"/>
+              <corners android:radius="11dp"/>
+          </shape>''', encoding="utf-8")
+          # Embed the same Vazirmatn family used by the web preview for amount and metadata.
+          import urllib.request
+          font_dir = root / "res/font"
+          font_dir.mkdir(parents=True, exist_ok=True)
+          font_url = "https://raw.githubusercontent.com/google/fonts/main/ofl/vazirmatn/Vazirmatn%5Bwght%5D.ttf"
+          font_path = font_dir / "vazirmatn.ttf"
+          urllib.request.urlretrieve(font_url, font_path)
+          if not font_path.exists() or font_path.stat().st_size < 10000:
+              raise SystemExit("Could not install the Vazirmatn font used by the web widget preview.")
 
           layout = root / "res/layout"
           layout.mkdir(parents=True, exist_ok=True)
@@ -587,16 +606,25 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/widget_root" android:layout_width="match_parent"
               android:layout_height="match_parent" android:orientation="vertical"
-              android:padding="8dp" android:background="@drawable/zaal_widget_bg"
+              android:paddingTop="12dp" android:paddingBottom="10dp"
+              android:paddingStart="17dp" android:paddingEnd="17dp"
+              android:background="@drawable/zaal_widget_bg"
               android:layoutDirection="rtl">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                  android:orientation="horizontal" android:gravity="center_vertical">
+                  android:orientation="horizontal" android:gravity="center_vertical"
+                  android:layoutDirection="rtl">
                   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                       android:text="ZAAL FINANCE" android:textColor="#263D59"
-                      android:textStyle="bold" android:textSize="11sp"/>
-                  <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                      android:layout_weight="1" android:gravity="end" android:text="پروژه شهرری"
-                      android:textColor="#8491A0" android:textSize="10sp"/>
+                      android:textStyle="bold" android:textSize="13sp"
+                      android:letterSpacing="0.05" android:includeFontPadding="false"/>
+                  <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+                  <TextView android:layout_width="120dp" android:layout_height="wrap_content"
+                      android:gravity="center" android:translationX="-18dp"
+                      android:text="پروژه شهرری" android:textColor="#8491A0"
+                      android:textSize="11sp" android:includeFontPadding="false"
+                      android:paddingStart="9dp" android:paddingEnd="9dp"
+                      android:paddingTop="6dp" android:paddingBottom="6dp"
+                      android:background="@drawable/zaal_widget_project"/>
               </LinearLayout>
               <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
                   android:layout_weight="1" android:orientation="horizontal"
@@ -604,21 +632,31 @@ jobs:
                   <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                       android:layout_weight="1" android:orientation="vertical">
                       <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                          android:text="آخرین هزینه ثبت‌شده" android:textColor="#8491A0" android:textSize="11sp"/>
+                          android:text="آخرین هزینه ثبت‌شده" android:textColor="#8491A0"
+                          android:textSize="13sp" android:includeFontPadding="false"
+                          android:fontFamily="@font/vazirmatn"/>
                       <TextView android:id="@+id/widget_amount" android:layout_width="wrap_content"
-                          android:layout_height="wrap_content" android:text="۰ تومان"
-                          android:textColor="#263D59" android:textStyle="bold" android:textSize="20sp"
-                          android:maxLines="1"/>
+                          android:layout_height="wrap_content" android:text="۰"
+                          android:textColor="#263D59" android:textStyle="bold"
+                          android:textSize="24sp" android:maxLines="1"
+                          android:includeFontPadding="false" android:fontFamily="@font/vazirmatn"/>
                       <TextView android:id="@+id/widget_meta" android:layout_width="match_parent"
-                          android:layout_height="wrap_content" android:text="هنوز هزینه‌ای ثبت نشده"
-                          android:textColor="#8995A3" android:textSize="9sp" android:maxLines="1"
-                          android:ellipsize="end"/>
+                          android:layout_height="wrap_content" android:text="خرید مصالح · سیمان و ماسه · ۱۴۰۵/۱۰/۱۱"
+                          android:textColor="#8995A3" android:textSize="12sp"
+                          android:maxLines="1" android:ellipsize="end"
+                          android:includeFontPadding="false" android:fontFamily="@font/vazirmatn"/>
                   </LinearLayout>
-                  <Button android:id="@+id/widget_add" android:layout_width="wrap_content"
-                      android:layout_height="34dp" android:minWidth="78dp" android:paddingLeft="8dp"
-                      android:paddingRight="8dp" android:text="+ ثبت هزینه"
-                      android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="11sp"
-                      android:backgroundTint="#52769B"/>
+                  <FrameLayout android:layout_width="120dp" android:layout_height="wrap_content"
+                      android:translationX="-18dp">
+                      <TextView android:id="@+id/widget_add" android:layout_width="wrap_content"
+                          android:layout_height="40dp" android:minWidth="96dp"
+                          android:layout_gravity="center" android:gravity="center"
+                          android:paddingStart="14dp" android:paddingEnd="14dp"
+                          android:text="+ ثبت هزینه" android:textColor="#FFFFFF"
+                          android:textSize="12sp" android:textStyle="bold"
+                          android:includeFontPadding="false"
+                          android:background="@drawable/zaal_widget_add"/>
+                  </FrameLayout>
               </LinearLayout>
           </LinearLayout>''', encoding="utf-8")
 
