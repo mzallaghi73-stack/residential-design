@@ -324,6 +324,6 @@ function setupPreviewNotificationTest(){
  saveNotificationSnapshot();
 }
 
-load();loadSync();seedLegacy();syncMeta.deferred=Array.isArray(syncMeta.deferred)?syncMeta.deferred:[];seedPreviewPendingReviews();render();normalizeQueue();updateDeferredButton();
-setupPreviewNotificationTest();
+load();loadSync();seedLegacy();syncMeta.deferred=Array.isArray(syncMeta.deferred)?syncMeta.deferred:[];const previewNotifyTestMode=new URLSearchParams(location.search).get('notifytest')==='1';if(previewNotifyTestMode)seedPreviewPendingReviews();render();normalizeQueue();updateDeferredButton();
+if(previewNotifyTestMode)setupPreviewNotificationTest();
 </script></body></html>
