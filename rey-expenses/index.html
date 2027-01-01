@@ -297,10 +297,11 @@ function buildExpenseWorkbook(){
  const esc=x=>xlsxEscape(String(x??''));
  const files=[],sheetNames=periods.map(p=>p.name);
  const chartColors=['303030','777777','A6A6A6','D0D0D0','555555','B8B8B8','8A8A8A','E2E2E2','444444','999999'];
- const chartXml=(type,title,catRange,valRange,catData=[],valData=[])=>{
+ const chartXml=(type,title,catRange,valRange,catData=[],valData=[],catColors=[])=>{
   const rtlText='<c:txPr><a:bodyPr rtlCol="1"/><a:lstStyle/><a:p><a:pPr rtl="1"/><a:endParaRPr lang="fa-IR"/></a:p></c:txPr>';
-  const colors=['303030','666666','999999','C2C2C2','4A4A4A','858585','B0B0B0','DEDEDE','555555','A0A0A0'];
-  const piePoints=colors.map((color,i)=>'<c:dPt><c:idx val="'+i+'"/><c:spPr><a:solidFill><a:srgbClr val="'+color+'"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr></c:dPt>').join('');
+  const colors=catColors.length?catColors:['D95D50','E9A94B','D8C66A','82A875','4E9B91','5796B5','6879B5','9276AE','BC7890','8B929A'];
+  const pointStyles=colors.map((color,i)=>'<c:dPt><c:idx val="'+i+'"/><c:spPr><a:solidFill><a:srgbClr val="'+color.replace('#','')+'"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr></c:dPt>').join('');
+  const piePoints=pointStyles;
   const strCache='<c:strCache><c:ptCount val="'+catData.length+'"/>'+catData.map((v,i)=>'<c:pt idx="'+i+'"><c:v>'+esc(v)+'</c:v></c:pt>').join('')+'</c:strCache>',numCache='<c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="'+valData.length+'"/>'+valData.map((v,i)=>'<c:pt idx="'+i+'"><c:v>'+((Number(v)||0))+'</c:v></c:pt>').join('')+'</c:numCache>',catVal='<c:cat><c:strRef><c:f>'+catRange+'</c:f>'+strCache+'</c:strRef></c:cat><c:val><c:numRef><c:f>'+valRange+'</c:f>'+numCache+'<c:numFmt formatCode="#,##0" sourceLinked="0"/></c:numRef></c:val>';
   let plot,legend='';
   if(type==='pie'){
@@ -309,7 +310,7 @@ function buildExpenseWorkbook(){
   }else{
    const seriesStyle=type==='bar'?'<c:spPr><a:solidFill><a:srgbClr val="777777"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="444444"/></a:solidFill></a:ln></c:spPr>':'<c:spPr><a:ln w="28575"><a:solidFill><a:srgbClr val="555555"/></a:solidFill></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr><a:solidFill><a:srgbClr val="555555"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></a:ln></c:spPr></c:marker>';
    const axes='<c:catAx><c:axId val="48650112"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="b"/><c:tickLblPos val="nextTo"/><c:tickLblSkip val="1"/><c:tickMarkSkip val="1"/><c:crossAx val="48672768"/><c:crosses val="autoZero"/>'+rtlText+'</c:catAx><c:valAx><c:axId val="48672768"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="l"/><c:majorGridlines><c:spPr><a:ln w="9525"><a:solidFill><a:srgbClr val="E3E3E3"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="#,##0" sourceLinked="0"/><c:crossAx val="48650112"/><c:crosses val="autoZero"/><c:crossBetween val="between"/>'+rtlText+'</c:valAx>';
-   plot=type==='bar'?'<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:ser><c:idx val="0"/><c:order val="0"/>'+seriesStyle+catVal+'</c:ser><c:gapWidth val="85"/><c:overlap val="0"/><c:axId val="48650112"/><c:axId val="48672768"/></c:barChart>'+axes:'<c:lineChart><c:grouping val="standard"/><c:ser><c:idx val="0"/><c:order val="0"/>'+seriesStyle+catVal+'</c:ser><c:axId val="48650112"/><c:axId val="48672768"/></c:lineChart>'+axes;
+   plot=type==='bar'?'<c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:ser><c:idx val="0"/><c:order val="0"/>'+seriesStyle+catVal+pointStyles+'</c:ser><c:gapWidth val="85"/><c:overlap val="0"/><c:axId val="48650112"/><c:axId val="48672768"/></c:barChart>'+axes:'<c:lineChart><c:grouping val="standard"/><c:ser><c:idx val="0"/><c:order val="0"/>'+seriesStyle+catVal+'</c:ser><c:axId val="48650112"/><c:axId val="48672768"/></c:lineChart>'+axes;
   }
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:lang val="fa-IR"/><c:chart><c:title><c:tx><c:rich><a:bodyPr rtlCol="1"/><a:lstStyle/><a:p><a:pPr rtl="1"/><a:r><a:rPr lang="fa-IR" sz="1250" b="1"/><a:t>'+esc(title)+'</a:t></a:r><a:endParaRPr lang="fa-IR"/></a:p></c:rich></c:tx><c:overlay val="0"/>'+rtlText+'</c:title><c:plotArea><c:layout/>'+plot+'</c:plotArea>'+legend+'<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>'
  };
@@ -370,7 +371,7 @@ function buildExpenseWorkbook(){
   files.push({name:'xl/drawings/_rels/drawing'+sheetNo+'.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+[1,2,3].map(n=>'<Relationship Id="rId'+n+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart'+(si*3+n)+'.xml"/>').join('')+'</Relationships>'});
   const categoryRef="'"+p.name+"'!$A$8:$A$"+catEnd,categoryVals="'"+p.name+"'!$B$8:$B$"+catEnd,trendCats="'"+p.name+"'!$A$"+trendStart+":$A$"+trendEnd,trendVals="'"+p.name+"'!$B$"+trendStart+":$B$"+trendEnd;
   const categoryLabels=catRows.map(x=>x.cat),categoryValues=catRows.map(x=>x.sum),trendLabels=trend.map(x=>x[0]),trendValues=trend.map(x=>x[1]);
-  files.push({name:'xl/charts/chart'+(si*3+1)+'.xml',data:chartXml('pie','سهم دسته‌بندی‌ها',categoryRef,categoryVals,categoryLabels,categoryValues)});
+  files.push({name:'xl/charts/chart'+(si*3+1)+'.xml',data:chartXml('pie','سهم دسته‌بندی‌ها',categoryRef,categoryVals,categoryLabels,categoryValues,categoryLabels.map(c=>colorFor(c)))});
   files.push({name:'xl/charts/chart'+(si*3+2)+'.xml',data:chartXml('bar','مقایسه هزینه دسته‌بندی‌ها',categoryRef,categoryVals,categoryLabels,categoryValues)});
   files.push({name:'xl/charts/chart'+(si*3+3)+'.xml',data:chartXml('line','روند هزینه‌ها',trendCats,trendVals,trendLabels,trendValues)});
  });
