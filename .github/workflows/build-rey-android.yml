@@ -528,12 +528,199 @@ jobs:
                   Calendar pc=Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian"));
                   date.setText(String.format(Locale.US,"%04d/%02d/%02d",pc.get(Calendar.YEAR),pc.get(Calendar.MONTH)+1,pc.get(Calendar.DAY_OF_MONTH)));
                   form.addView(date);
+                  date.setFocusable(false);
+                  date.setClickable(true);
+                  date.setCursorVisible(false);
+                  date.setOnClickListener(v -> showCalendar());
                   form.addView(label("توضیحات (اختیاری)")); desc=field("توضیحات",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES); form.addView(desc);
                   AlertDialog dialog=new AlertDialog.Builder(this).setView(form).setNegativeButton("انصراف",(d,w)->finish()).setPositiveButton("ثبت هزینه",null).create();
                   dialog.setOnShowListener(d->{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(blue);dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(muted);dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->save(dialog));});
                   dialog.setOnCancelListener(d->finish()); dialog.show();
                   dialog.getWindow().setLayout((int)(getResources().getDisplayMetrics().widthPixels*0.92),-2);
               }
+              private void showCalendar() {
+                  final Locale fa = Locale.forLanguageTag("fa-IR-u-ca-persian");
+                  final Calendar month = Calendar.getInstance(fa);
+                  String[] parts = date.getText().toString().split("/");
+                  if (parts.length == 3) {
+                      try {
+                          int y = Integer.parseInt(parts[0]);
+                          int m = Integer.parseInt(parts[1]);
+                          int d = Integer.parseInt(parts[2]);
+                          month.set(y, m - 1, d);
+                          month.setLenient(false);
+                          month.getTimeInMillis();
+                      } catch (Exception ignored) {
+                          month.setTimeInMillis(System.currentTimeMillis());
+                      }
+                  }
+                  month.set(Calendar.DAY_OF_MONTH, 1);
+                  final int[] pendingDay = {-1};
+
+                  LinearLayout panel = new LinearLayout(this);
+                  panel.setOrientation(LinearLayout.VERTICAL);
+                  panel.setPadding(dp(12), dp(12), dp(12), dp(12));
+                  android.graphics.drawable.GradientDrawable panelBg = new android.graphics.drawable.GradientDrawable();
+                  panelBg.setColor(Color.rgb(248,250,252));
+                  panelBg.setCornerRadius(dp(20));
+                  panelBg.setStroke(dp(1), Color.rgb(220,228,236));
+                  panel.setBackground(panelBg);
+
+                  LinearLayout header = new LinearLayout(this);
+                  header.setGravity(Gravity.CENTER_VERTICAL);
+                  header.setOrientation(LinearLayout.HORIZONTAL);
+                  TextView previous = calendarNavButton("‹");
+                  TextView monthTitle = new TextView(this);
+                  monthTitle.setTextColor(ink);
+                  monthTitle.setTextSize(15);
+                  monthTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                  monthTitle.setGravity(Gravity.CENTER);
+                  header.addView(previous, new LinearLayout.LayoutParams(dp(34), dp(34)));
+                  header.addView(monthTitle, new LinearLayout.LayoutParams(0, dp(38), 1));
+                  TextView next = calendarNavButton("›");
+                  header.addView(next, new LinearLayout.LayoutParams(dp(34), dp(34)));
+                  panel.addView(header);
+
+                  LinearLayout daysContainer = new LinearLayout(this);
+                  daysContainer.setOrientation(LinearLayout.VERTICAL);
+                  LinearLayout.LayoutParams daysLp = new LinearLayout.LayoutParams(-1, -2);
+                  daysLp.topMargin = dp(8);
+                  panel.addView(daysContainer, daysLp);
+
+                  AlertDialog calendarDialog = new AlertDialog.Builder(this).setView(panel).create();
+                  previous.setOnClickListener(v -> {
+                      month.add(Calendar.MONTH, -1);
+                      month.set(Calendar.DAY_OF_MONTH, 1);
+                      pendingDay[0] = -1;
+                      renderCalendarMonth(month, monthTitle, daysContainer, pendingDay, calendarDialog);
+                  });
+                  next.setOnClickListener(v -> {
+                      month.add(Calendar.MONTH, 1);
+                      month.set(Calendar.DAY_OF_MONTH, 1);
+                      pendingDay[0] = -1;
+                      renderCalendarMonth(month, monthTitle, daysContainer, pendingDay, calendarDialog);
+                  });
+                  renderCalendarMonth(month, monthTitle, daysContainer, pendingDay, calendarDialog);
+                  calendarDialog.setCanceledOnTouchOutside(true);
+                  calendarDialog.show();
+                  if (calendarDialog.getWindow() != null) {
+                      int width = Math.min(dp(310), getResources().getDisplayMetrics().widthPixels - dp(32));
+                      calendarDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                      calendarDialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+                  }
+              }
+
+              private TextView calendarNavButton(String value) {
+                  TextView button = new TextView(this);
+                  button.setText(value);
+                  button.setTextSize(21);
+                  button.setTextColor(blue);
+                  button.setGravity(Gravity.CENTER);
+                  android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                  bg.setColor(Color.rgb(237,242,246));
+                  bg.setCornerRadius(dp(11));
+                  bg.setStroke(dp(1), Color.rgb(216,225,233));
+                  button.setBackground(bg);
+                  return button;
+              }
+
+              private void renderCalendarMonth(Calendar month, TextView monthTitle,
+                                               LinearLayout daysContainer, int[] pendingDay,
+                                               AlertDialog calendarDialog) {
+                  String[] monthNames = {"فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور",
+                          "مهر","آبان","آذر","دی","بهمن","اسفند"};
+                  String[] weekNames = {"ش","ی","د","س","چ","پ","ج"};
+                  NumberFormat faNumbers = NumberFormat.getIntegerInstance(new Locale("fa","IR"));
+                  monthTitle.setText(monthNames[month.get(Calendar.MONTH)] + " " +
+                          faNumbers.format(month.get(Calendar.YEAR)));
+                  daysContainer.removeAllViews();
+
+                  LinearLayout weekRow = new LinearLayout(this);
+                  weekRow.setOrientation(LinearLayout.HORIZONTAL);
+                  for (String name : weekNames) {
+                      TextView dayName = new TextView(this);
+                      dayName.setText(name);
+                      dayName.setTextColor(muted);
+                      dayName.setTextSize(11);
+                      dayName.setGravity(Gravity.CENTER);
+                      weekRow.addView(dayName, new LinearLayout.LayoutParams(0, dp(28), 1));
+                  }
+                  daysContainer.addView(weekRow);
+
+                  Calendar first = (Calendar) month.clone();
+                  first.set(Calendar.DAY_OF_MONTH, 1);
+                  int firstDayOffset = first.get(Calendar.DAY_OF_WEEK) % 7;
+                  int dayCount = first.getActualMaximum(Calendar.DAY_OF_MONTH);
+                  int totalCells = ((firstDayOffset + dayCount + 6) / 7) * 7;
+                  String[] selectedParts = date.getText().toString().split("/");
+                  int selectedYear = -1, selectedMonth = -1, selectedDate = -1;
+                  if (selectedParts.length == 3) {
+                      try {
+                          selectedYear = Integer.parseInt(selectedParts[0]);
+                          selectedMonth = Integer.parseInt(selectedParts[1]) - 1;
+                          selectedDate = Integer.parseInt(selectedParts[2]);
+                      } catch (Exception ignored) {}
+                  }
+                  Calendar today = Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian"));
+                  int year = month.get(Calendar.YEAR), monthIndex = month.get(Calendar.MONTH);
+
+                  LinearLayout row = null;
+                  for (int cell = 0; cell < totalCells; cell++) {
+                      if (cell % 7 == 0) {
+                          row = new LinearLayout(this);
+                          row.setOrientation(LinearLayout.HORIZONTAL);
+                          LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, -2);
+                          rowLp.topMargin = dp(3);
+                          daysContainer.addView(row, rowLp);
+                      }
+                      int day = cell - firstDayOffset + 1;
+                      TextView dayCell = new TextView(this);
+                      dayCell.setGravity(Gravity.CENTER);
+                      dayCell.setTextSize(13);
+                      LinearLayout.LayoutParams cellLp = new LinearLayout.LayoutParams(0, dp(36), 1);
+                      cellLp.setMargins(dp(2), dp(1), dp(2), dp(1));
+                      if (day < 1 || day > dayCount) {
+                          dayCell.setText("");
+                          row.addView(dayCell, cellLp);
+                          continue;
+                      }
+
+                      dayCell.setText(faNumbers.format(day));
+                      boolean isToday = today.get(Calendar.YEAR) == year &&
+                              today.get(Calendar.MONTH) == monthIndex &&
+                              today.get(Calendar.DAY_OF_MONTH) == day;
+                      boolean isSelected = pendingDay[0] == day ||
+                              (pendingDay[0] == -1 && selectedYear == year &&
+                               selectedMonth == monthIndex && selectedDate == day);
+                      android.graphics.drawable.GradientDrawable dayBg =
+                              new android.graphics.drawable.GradientDrawable();
+                      dayBg.setCornerRadius(dp(10));
+                      if (isSelected) {
+                          dayBg.setColor(Color.rgb(66,107,145));
+                          dayCell.setTextColor(Color.WHITE);
+                          dayCell.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                          dayBg.setStroke(dp(1), Color.rgb(66,107,145));
+                      } else {
+                          dayBg.setColor(Color.rgb(238,242,246));
+                          dayCell.setTextColor(ink);
+                          dayBg.setStroke(dp(1), isToday ? Color.rgb(145,171,194) : Color.rgb(224,230,237));
+                      }
+                      dayCell.setBackground(dayBg);
+                      final int chosenDay = day;
+                      dayCell.setOnClickListener(v -> {
+                          if (pendingDay[0] == chosenDay) {
+                              date.setText(String.format(Locale.US, "%04d/%02d/%02d",
+                                      year, monthIndex + 1, chosenDay));
+                              calendarDialog.dismiss();
+                          } else {
+                              pendingDay[0] = chosenDay;
+                              renderCalendarMonth(month, monthTitle, daysContainer, pendingDay, calendarDialog);
+                          }
+                      });
+                      row.addView(dayCell, cellLp);
+                  }
+              }
+
               private void save(AlertDialog dialog) {
                   String t=title.getText().toString().trim(), raw=amount.getText().toString().replace(",","").trim();
                   String dt=date.getText().toString().trim();
