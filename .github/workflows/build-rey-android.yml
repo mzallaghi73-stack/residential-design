@@ -58,7 +58,7 @@ jobs:
           p = Path("www/index.html")
           source = p.read_text(encoding="utf-8")
           start = source.find("function seedPreviewPendingReviews(){")
-          end = source.find("\\nload();loadSync();seedLegacy();", start)
+          end = source.find("\nload();loadSync();seedLegacy();", start)
           if start < 0 or end < 0:
               raise SystemExit("Could not safely remove the preview-only notification test code.")
           source = source[:start] + source[end + 1:]
