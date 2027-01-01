@@ -95,15 +95,15 @@ body.auth-locked>main,body.auth-locked>.fab,body.auth-locked>.overlay,body.auth-
 /* ZAAL ARCHITECTURE opening sequence */
 #zaalSplash{position:fixed;z-index:100001;inset:0;display:grid;place-items:center;overflow:hidden;background:#fff;opacity:1;pointer-events:auto}
 #zaalSplash[hidden]{display:none}
-.zaal-logo-wipe{display:block;width:min(86vw,590px);max-height:82vh;overflow:hidden;clip-path:inset(100% 0 0 0);animation:zaalReveal 1.15s cubic-bezier(.22,.72,.2,1) .12s forwards}
+.zaal-logo-wipe{display:block;width:min(86vw,590px);max-height:82vh;opacity:0;animation:zaalFadeIn .8s ease .1s forwards}
 .zaal-logo-art{display:block;width:100%;height:auto;max-height:82vh;object-fit:contain}
 #authGate{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .85s ease,visibility .85s ease}
 body.intro-login-ready #authGate{opacity:1;visibility:visible;pointer-events:auto}
-#zaalSplash.leaving .zaal-logo-wipe{animation:zaalLeave .95s cubic-bezier(.55,.05,.8,.35) forwards}
+#zaalSplash.leaving .zaal-logo-wipe{animation:zaalFadeOut .8s ease forwards}
 #zaalSplash.leaving{background:#fff}
-@keyframes zaalReveal{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes zaalLeave{from{clip-path:inset(0 0 0 0);transform:translateY(0);opacity:1}to{clip-path:inset(0 0 100% 0);transform:translateY(-12vh);opacity:.15}}
-@media(prefers-reduced-motion:reduce){.zaal-logo-wipe{animation:none;clip-path:none}#authGate{transition:none}#zaalSplash.leaving .zaal-logo-wipe{animation:none;opacity:0}}
+@keyframes zaalFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes zaalFadeOut{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.zaal-logo-wipe{animation:none;opacity:1}#authGate{transition:none}#zaalSplash.leaving .zaal-logo-wipe{animation:none;opacity:0}}
 </style><main>
 <header class="top"><div><div class="eyebrow">پروژه ساختمانی · شهرری</div><h1>مدیریت هزینه‌ها</h1><div class="sub">ثبت و پیگیری مخارج پروژه</div></div><div style="display:flex;gap:7px;align-items:center"><button class="ghost" id="authLogout" style="padding:11px 12px;border-radius:14px;white-space:nowrap">خروج</button><button class="ghost" id="syncOpen" style="padding:11px 14px;border-radius:14px;white-space:nowrap">⇄ همگام‌سازی</button></div></header><button class="pending-float" id="deferredOpen" hidden>● موارد نیازمند بررسی <span class="pending-count" id="deferredBadge">۰</span></button>
 <section class="glass hero"><h2 class="overview-title">نمای کلی پروژه</h2><div class="ring" id="ring"><div class="ringin"><small id="ringLabel">مجموع هزینه‌ها</small><strong id="grand">۰</strong><small>تومان</small></div></div><div class="chart-wrap"><div id="trendChart"></div></div></section>
@@ -177,12 +177,12 @@ body.intro-login-ready #authGate{opacity:1;visibility:visible;pointer-events:aut
  else showLogin();
 })();
  
-// ZAAL ARCHITECTURE splash: reveal, hold for three seconds, then lift away
+// ZAAL ARCHITECTURE splash: gentle fade in, brief hold, gentle fade out
 (()=>{
  const splash=document.getElementById('zaalSplash');
  if(!splash)return;
  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const revealMs=reduce?0:1270,holdMs=3000,exitMs=reduce?0:950;
+ const revealMs=reduce?0:900,holdMs=1500,exitMs=reduce?0:800;
  window.setTimeout(()=>{
   splash.classList.add('leaving');
   document.body.classList.add('intro-login-ready');
