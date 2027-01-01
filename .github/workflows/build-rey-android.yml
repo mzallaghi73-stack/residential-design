@@ -158,6 +158,55 @@ jobs:
           PY
           npx cap copy android
 
+      - name: Install automatic Android export folder and timestamped save
+        working-directory: rey-expenses/android-wrapper
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("www/index.html")
+          source = p.read_text(encoding="utf-8")
+          start = source.find("async function exportPackage(){")
+          end = source.find("\\nasync function shareExportPackage(){", start)
+          if start < 0 or end < 0:
+              raise SystemExit("Could not safely locate the Android export function.")
+          replacement = """async function exportPackage(){
+           const created=new Date(),dateLabel=today(),code=exportCode();
+           const pad=n=>String(n).padStart(2,'0');
+           const timeLabel=pad(created.getHours())+'-'+pad(created.getMinutes());
+           currentExportName='ZAAL-FINANCE-شهرری-'+dateLabel.split('/').join('-')+'-'+code+'.json';
+           currentExportPayload={format:'rey-expense-sync',version:1,createdAt:created.toISOString(),sourceDeviceId:deviceId,operations:syncMeta.ops};
+           const json=JSON.stringify(currentExportPayload,null,2),blob=new Blob([json],{type:'application/json'});
+           currentExportFile=new File([blob],currentExportName,{type:'application/json'});
+           $('exportPackageFileName').textContent=currentExportName;
+           $('exportPackageStatus').textContent='در حال آماده‌سازی فایل…';
+           $('exportShare').disabled=false;
+           $('syncStatus').textContent='در حال آماده‌سازی بستهٔ خروجی…';
+           showSheet('exportPackageSheet');
+           try{
+            if(!window.ZaalNativeShare||typeof window.ZaalNativeShare.saveTextFile!=='function')throw new Error('ذخیره‌سازی بومی اندروید در دسترس نیست.');
+            const folder='ZAAL FINANCE/شهرری/'+dateLabel.split('/').join('-')+'_'+timeLabel;
+            $('exportPackageStatus').textContent='در حال ذخیرهٔ خودکار در پوشهٔ ZAAL FINANCE…';
+            const saved=await window.ZaalNativeShare.saveTextFile({path:folder+'/'+currentExportName,text:json});
+            $('exportPackageStatus').textContent='فایل با موفقیت ذخیره شد: Documents/ZAAL FINANCE/شهرری/'+dateLabel.split('/').join('-')+'_'+timeLabel;
+            $('syncStatus').textContent='بستهٔ خروجی ذخیره شد: '+currentExportName;
+            toast('فایل خروجی در پوشهٔ ZAAL FINANCE ذخیره شد');
+           }catch(e){
+            const reason=e&&e.message?e.message:String(e);
+            $('exportPackageStatus').textContent='ذخیرهٔ خودکار ناموفق بود: '+reason;
+            $('syncStatus').textContent='فایل خروجی ذخیره نشد؛ '+reason;
+            console.error('ZAAL FINANCE export save failed',e);
+            toast('ذخیرهٔ فایل خروجی ناموفق بود');
+           }
+          }
+          """
+          source = source[:start] + replacement + source[end:]
+          p.write_text(source, encoding="utf-8")
+          if "window.ZaalNativeShare.saveTextFile" not in source or "Documents/ZAAL FINANCE/شهرری/" not in source:
+              raise SystemExit("Automatic Android export save patch verification failed.")
+          print("Android export now saves automatically into timestamped ZAAL FINANCE folders.")
+          PY
+          npx cap copy android
+
       - name: Generate ZAAL FINANCE launcher icon
         working-directory: rey-expenses/android-wrapper
         run: |
