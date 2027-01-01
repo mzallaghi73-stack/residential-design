@@ -61,7 +61,7 @@ jobs:
           end = source.find("\nload();loadSync();seedLegacy();", start)
           if start < 0 or end < 0:
               raise SystemExit("Could not safely remove the preview-only notification test code.")
-          source = source[:start] + "function saveNotificationSnapshot(){}\\n" + source[end + 1:]
+          source = source[:start] + "function saveNotificationSnapshot(){}\n" + source[end + 1:]
           marker = "const previewNotifyTestMode="
           pos = source.find(marker)
           if pos >= 0:
