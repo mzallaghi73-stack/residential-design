@@ -251,7 +251,6 @@ let currentExportFile=null,currentExportPayload=null,currentExportName='';
 function exportCode(){const bytes=new Uint8Array(4);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()}
 function downloadExportBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000)}
 async function exportPackage(){
- if(blockSyncIfPending())return;
  const created=new Date(),dateLabel=today(),code=exportCode();
  currentExportName='ZAAL-FINANCE-شهرری-'+dateLabel.replace(/\\//g,'-')+'-'+code+'.json';
  currentExportPayload={format:'rey-expense-sync',version:1,createdAt:created.toISOString(),sourceDeviceId:deviceId,operations:syncMeta.ops};
