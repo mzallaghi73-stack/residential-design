@@ -408,7 +408,7 @@ jobs:
 
           activity = main.read_text(encoding="utf-8")
           if "registerPlugin(ZaalWidgetBridgePlugin.class)" not in activity:
-                  "import com.getcapacitor.BridgeActivity;\nimport android.content.Intent;\nimport android.os.Bundle;")
+              activity = activity.replace("import com.getcapacitor.BridgeActivity;",
                   "import com.getcapacitor.BridgeActivity;\nimport android.content.Intent;\nimport android.os.Bundle;")
               activity = re.sub(
                   r"public class MainActivity extends BridgeActivity\s*\{\s*\}",
