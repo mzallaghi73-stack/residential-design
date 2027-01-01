@@ -103,9 +103,9 @@ jobs:
           if "id=\"authBiometricBtn\"" not in s:
               needle = '<button class="auth-primary" id="authLoginBtn">ورود</button>'
               if needle not in s: raise SystemExit("Login button marker not found")
-              s = s.replace(needle, needle + '\\n   <button class="auth-primary" id="authBiometricBtn" type="button" hidden>ورود با اثر انگشت یا چهره</button>\\n   <button class="auth-link" id="authBiometricOffBtn" type="button" hidden>غیرفعال‌سازی ورود بیومتریک</button>', 1)
+              s = s.replace(needle, needle + '\n   <button class="auth-primary" id="authBiometricBtn" type="button" hidden>ورود با اثر انگشت یا چهره</button>\n   <button class="auth-link" id="authBiometricOffBtn" type="button" hidden>غیرفعال‌سازی ورود بیومتریک</button>', 1)
           if "zaal-biometric.bundle.js" not in s:
-              s = s.replace("</head>", '<script src="zaal-biometric.bundle.js"></script>\\n</head>', 1)
+              s = s.replace("</head>", '<script src="zaal-biometric.bundle.js"></script>\n</head>', 1)
           anchor = " $id('authLoginBtn').addEventListener('click',doLogin);"
           biometric = """
           function biometricUsers(){try{const a=JSON.parse(localStorage.getItem('zaal-bio-users')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
@@ -118,7 +118,7 @@ jobs:
           refreshBiometricButtons();
           """
           if anchor not in s: raise SystemExit("Authentication event marker not found")
-          s=s.replace(anchor, biometric + "\\n" + anchor, 1)
+          s=s.replace(anchor, biometric + "\n" + anchor, 1)
           old = "if(actual!==acc.hash){$id('authError').textContent='نام کاربری یا رمز عبور صحیح نیست.';return}unlock(username)"
           new = "if(actual!==acc.hash){$id('authError').textContent='نام کاربری یا رمز عبور صحیح نیست.';return}unlock(username);setTimeout(()=>offerBiometricEnable(username),350)"
           if old not in s: raise SystemExit("Password login success marker not found")
@@ -169,28 +169,28 @@ jobs:
               out = root / folder
               out.mkdir(parents=True, exist_ok=True)
               icon = fit(size, 0.96)
-              icon.save(out/"ic_launcher.png", quality=100)
-              icon.save(out/"ic_launcher_round.png", quality=100)
+              icon.save(out/"ic_zaal_finance.png", quality=100)
+              icon.save(out/"ic_zaal_finance_round.png", quality=100)
 
           # Adaptive icons: keep the mark inside Android's central safe zone
           # so launcher masks do not clip it, while maximizing its visible size.
           foreground = Image.new("RGBA", (432,432), (0,0,0,0))
           mark = logo.copy()
-          mark.thumbnail((276,276), Image.Resampling.LANCZOS)
+          mark.thumbnail((288,288), Image.Resampling.LANCZOS)
           foreground.alpha_composite(mark, ((432-mark.width)//2, (432-mark.height)//2))
           drawable = root/"drawable"
           drawable.mkdir(parents=True, exist_ok=True)
-          foreground.save(drawable/"ic_launcher_foreground.png")
+          foreground.save(drawable/"zaal_finance_foreground.png")
           anydpi = root/"mipmap-anydpi-v26"
           anydpi.mkdir(parents=True, exist_ok=True)
           xml = '''<?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/ic_launcher_background"/>
-              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+              <background android:drawable="@color/zaal_finance_icon_background"/>
+              <foreground android:drawable="@drawable/zaal_finance_foreground"/>
           </adaptive-icon>
           '''
-          (anydpi/"ic_launcher.xml").write_text(xml, encoding="utf-8")
-          (anydpi/"ic_launcher_round.xml").write_text(xml, encoding="utf-8")
+          (anydpi/"ic_zaal_finance.xml").write_text(xml, encoding="utf-8")
+          (anydpi/"ic_zaal_finance_round.xml").write_text(xml, encoding="utf-8")
           values = root/"values"
           values.mkdir(parents=True, exist_ok=True)
           colors = values/"ic_launcher_background.xml"
