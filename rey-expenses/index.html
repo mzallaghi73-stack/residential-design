@@ -111,6 +111,8 @@ body.intro-login-ready #authGate{opacity:1;visibility:visible;pointer-events:aut
 /* Keep the same faded logo visible beneath both login and dashboard. */
 body:not(.auth-locked) #zaalSplash.watermark{visibility:visible}
 #zaalSplash.leaving{background:#fff}
+#zaalSplash.instant-watermark .zaal-logo-wipe{animation:none!important;opacity:.25!important}
+#zaalSplash.instant-watermark .zaal-logo-art{animation:none!important;filter:drop-shadow(-10px 30px 16px rgba(0,0,0,.48))!important}
 @keyframes zaalFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes zaalFadeToWatermark{from{opacity:1}to{opacity:.5}}
 /* Dashboard (page 3) uses a lighter 25% logo; login (page 2) remains at 50%. */
@@ -196,6 +198,14 @@ body:not(.auth-locked) #zaalSplash.watermark .zaal-logo-wipe{animation:zaalFadeT
 (()=>{
  const splash=document.getElementById('zaalSplash');
  if(!splash)return;
+ // A valid existing session means the dashboard is being restored after refresh.
+ // Keep its watermark static; the opening animation is only for a fresh app entry.
+ if(!document.body.classList.contains('auth-locked')){
+  splash.classList.add('watermark','instant-watermark');
+  document.body.classList.remove('intro-splash-active');
+  document.body.classList.add('intro-login-ready');
+  return;
+ }
  // Keep the watermark centered in Android's visible viewport while browser chrome changes.
  const viewport=window.visualViewport;
  if(viewport){
