@@ -374,6 +374,14 @@ jobs:
           public class ZaalFinanceWidgetProvider extends AppWidgetProvider {
               public static final String ACTION_ADD_EXPENSE = "com.mzallaghi.reyexpenses.WIDGET_ADD_EXPENSE";
 
+              @Override
+              public void onReceive(Context context, Intent intent) {
+                  super.onReceive(context, intent);
+                  if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
+                      refresh(context);
+                  }
+              }
+
               public static void refresh(Context context) {
                   AppWidgetManager manager = AppWidgetManager.getInstance(context);
                   ComponentName component = new ComponentName(context, ZaalFinanceWidgetProvider.class);
@@ -393,8 +401,11 @@ jobs:
                       views.setTextViewText(R.id.widget_amount, amount + " تومان");
                       views.setTextViewText(R.id.widget_meta, category + "  ·  " + description + (date.isEmpty() ? "" : "  ·  " + date));
                       Intent launch = new Intent(context, ZaalWidgetQuickAddActivity.class);
-                      PendingIntent pending = PendingIntent.getActivity(context, 7341, launch,
-                              PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                      launch.setAction("com.mzallaghi.reyexpenses.WIDGET_QUICK_ADD_DIALOG");
+                      launch.setData(android.net.Uri.parse("zaalfinance://widget/quick-add/" + id));
+                      launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                      PendingIntent pending = PendingIntent.getActivity(context, 87431 + id, launch,
+                              PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                       views.setOnClickPendingIntent(R.id.widget_add, pending);
                       manager.updateAppWidget(id, views);
                   }
@@ -629,16 +640,23 @@ jobs:
           manifest = root / "AndroidManifest.xml"
           m = manifest.read_text(encoding="utf-8")
           if "ZaalWidgetQuickAddActivity" not in m:
-              m = m.replace("</application>", '<activity android:name=".ZaalWidgetQuickAddActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Material.Light.Dialog.Alert" />\\n</application>')
+              m = m.replace("</application>", '<activity android:name=".ZaalWidgetQuickAddActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:launchMode="singleTop" android:theme="@android:style/Theme.Material.Light.Dialog.Alert" />\\n</application>')
+          else:
+              m = re.sub(r'(<activity[^>]*android:name="[^"]*ZaalWidgetQuickAddActivity"[^>]*?)>', lambda x: x.group(1) + ' android:taskAffinity="" android:launchMode="singleTop">', m, count=1)
           if "ZaalFinanceWidgetProvider" not in m:
               receiver = """
               <receiver android:name=".ZaalFinanceWidgetProvider" android:exported="true" android:label="ZAAL FINANCE">
-                  <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                  <intent-filter>
+                      <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                      <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                  </intent-filter>
                   <meta-data android:name="android.appwidget.provider" android:resource="@xml/zaal_finance_widget_info"/>
               </receiver>
           """
-              m = m.replace("</application>", receiver + "\n</application>")
-              manifest.write_text(m, encoding="utf-8")
+              m = m.replace("</application>", receiver + "\\n</application>")
+          elif "android.intent.action.MY_PACKAGE_REPLACED" not in m:
+              m = re.sub(r'(<receiver[^>]*android:name="[^"]*ZaalFinanceWidgetProvider"[^>]*>\\s*<intent-filter>)', r'\\1<action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>', m, count=1)
+          manifest.write_text(m, encoding="utf-8")
 
           # Add the JS plugin proxy to the WebView bundle and connect it to the
           # existing app expense sheet without changing the approved web preview.
